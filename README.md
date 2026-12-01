@@ -1,58 +1,45 @@
-# iamlahiru — Portfolio (Next.js)
+# iamlahiru-portfolio
 
-Lahiru Chathuranga's portfolio, converted from Vue 3 + Vite to **Next.js (App Router)**.
+Lahiru Chathuranga's portfolio — the whole site is a design tool ("Workspace" concept).
+Built with **Next.js (App Router)**, deployed on **Vercel**.
+
+- **Design mode**: pages & layers (left), a canvas of frames (centre), an inspector (right).
+  Click any project frame to inspect it — colours, tech, live link, full preview.
+- **Code mode**: the same sections shown as source files, generated from the same data.
+- **Mobile**: page tabs under the top bar, inspector opens as a bottom sheet.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev
+npm run dev     # http://localhost:3000
 ```
 
-Open http://localhost:3000
+## Edit the content (no design changes needed)
 
-## Production build
-
-```bash
-npm run build
-npm start
-```
-
-## Deploy to Vercel
-
-1. Push this folder to a GitHub repository.
-2. On https://vercel.com → **Add New… → Project** → import the repo.
-3. Framework preset: **Next.js** (auto-detected). Keep the default build settings.
-4. Click **Deploy**.
-
-### Optional environment variables (Vercel → Project → Settings → Environment Variables)
-
-| Name | Default (already in code) |
+| What | File |
 | --- | --- |
-| `NEXT_PUBLIC_EMAILJS_SERVICE_ID` | `service_ukxsp76` |
-| `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` | `template_3cj5g56` |
-| `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` | `236kTlwoPbKFTBmNt` |
+| Name, role, skills, journey, socials, résumé link | `src/data/profile.js` |
+| Projects (case-study frames) | `src/data/portfolio.js` |
+| Résumé PDF | put it at `public/resume/Resume_Lahiru_Chathuranga.pdf` |
+| Colours, spacing, fonts | `src/styles/workspace.scss` (tokens at the top) |
 
 ## Project structure
 
 ```
 src/
-  app/            layout.js (fonts, metadata), page.js, globals.scss, favicon.ico
-  components/     Header, Home, About, Portfolio, Modal, Contact (+ small helpers)
-  data/           portfolio.js (portfolio items), about.js (skills, resume link)
-  styles/         SCSS copied from the Vue project
-public/images/    all images (logo, brain, portfolio covers, tech icons…)
+  app/                     layout.js (fonts, SEO), page.js, globals.scss, fonts/
+  components/workspace/    Workspace (state), TopBar, LeftPanel, Canvas, Inspector,
+                           CodeView, ContactForm, Lightbox, code.js, sections.js
+  data/                    profile.js, portfolio.js
+  styles/workspace.scss
+public/images/             logo, photo, portfolio covers, tech icons
 ```
 
-## What changed from the Vue version
+## Deploy
 
-| Vue | Next.js |
-| --- | --- |
-| Vuex store | React state in `HomeView.jsx`, passed as props |
-| `@vueuse/motion` | `framer-motion` |
-| `floating-vue` tooltips | `components/Tooltip.jsx` (same look) |
-| `vue-number-animation` | `components/CountUp.jsx` |
-| `vue-typewriter-effect` | `components/Typewriter.jsx` |
-| Bootstrap JS (navbar collapse) | React state toggle (Bootstrap CSS kept) |
-| Google Fonts `@import` | `next/font/google` (Barlow) |
-# iamlahiru-portfolio
+Push to GitHub → Vercel builds automatically. Push a branch to get a Preview URL first.
+
+Optional env vars (Vercel → Settings → Environment Variables):
+`NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`, `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`
+(defaults are already in `ContactForm.jsx`).

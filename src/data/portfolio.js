@@ -1,6 +1,7 @@
-// Portfolio items. Add / edit items here.
-// `cover` images are served from public/images/portfolio.
-// `image` (the big image in the popup) — most are still loaded from iamlahiru.com.
+// Your projects (newest / best first). Each one becomes a frame on the canvas.
+// cover  = small image on the frame (in public/images/portfolio)
+// image  = big preview shown with "View full preview" (still on iamlahiru.com for most —
+//          copy them into public/images/portfolio/ and change the paths if that domain is gone)
 
 export const portfolioSet = [
   {

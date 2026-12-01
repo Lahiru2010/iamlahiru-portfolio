@@ -1,5 +1,6 @@
 import localFont from 'next/font/local'
-import 'bootstrap/dist/css/bootstrap.min.css'
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/600.css'
 import './globals.scss'
 
 const barlow = localFont({
@@ -15,14 +16,22 @@ const barlow = localFont({
 })
 
 export const metadata = {
-  title: 'Lahiru Chathuranga | UI/UX Engineer',
+  // Change this if you use a different domain
+  metadataBase: new URL('https://iamlahiru.online'),
+  title: 'Lahiru Chathuranga — UI/UX Engineer',
   description:
-    'Portfolio of Lahiru Chathuranga — front-end developer and product designer crafting seamless experiences through creativity and code.',
+    'Portfolio of Lahiru Chathuranga — UI/UX engineer who designs the experience and then builds it. Banking, travel and trading products since 2013.',
+  openGraph: {
+    title: 'Lahiru Chathuranga — UI/UX Engineer',
+    description: 'I design it, then I build it.',
+    images: ['/images/my-self.png'],
+  },
 }
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#18181C',
 }
 
 export default function RootLayout({ children }) {
