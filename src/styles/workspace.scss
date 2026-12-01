@@ -999,6 +999,49 @@ button.ws-file {
     padding: 40px;
     color: $muted;
   }
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  &__link {
+    color: inherit;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+  &__scroll--proto {
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+    justify-content: center;
+    .ws-spinner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin: -20px 0 0 -20px;
+    }
+  }
+  &__phone {
+    width: min(390px, 100%);
+    height: min(844px, 100%);
+    border: 0;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 0 0 8px #15131f, 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+}
+.ws-tech__dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #a259ff, #5732f9);
+  flex: none;
 }
 .ws-spinner {
   margin: auto;

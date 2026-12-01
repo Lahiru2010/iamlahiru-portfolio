@@ -10,8 +10,12 @@ function Tech({ items }) {
     <ul className="ws-tech">
       {items.map((t) => (
         <li key={t.label}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={techIcon(t.icon)} alt="" width="24" height="24" />
+          {t.icon ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={techIcon(t.icon)} alt="" width="24" height="24" />
+          ) : (
+            <span className="ws-tech__dot" aria-hidden="true" />
+          )}
           {t.label}
         </li>
       ))}
@@ -102,12 +106,16 @@ export default function Inspector({ project, onClear, onPreview }) {
       )}
 
       <div className="ws-insp__export">
-        {project.image && (
+        {(project.image || project.prototype) && (
           <button type="button" className="ws-btn ws-btn--accent ws-btn--block" onClick={() => onPreview(project)}>
-            View full preview
+            {project.prototype ? 'Try the live prototype' : 'View full preview'}
           </button>
         )}
-        {project.referenceLink ? (
+        {project.prototype ? (
+          <a className="ws-btn ws-btn--outline ws-btn--block" href={project.prototype} target="_blank" rel="noopener noreferrer">
+            Open prototype in new tab ↗
+          </a>
+        ) : project.referenceLink ? (
           <a className="ws-btn ws-btn--outline ws-btn--block" href={project.referenceLink} target="_blank" rel="noopener noreferrer">
             Visit live site ↗
           </a>

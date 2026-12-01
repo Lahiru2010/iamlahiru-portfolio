@@ -3,7 +3,27 @@
 // image  = big preview shown with "View full preview" (still on iamlahiru.com for most —
 //          copy them into public/images/portfolio/ and change the paths if that domain is gone)
 
+// prototype = optional path to a live, clickable prototype in /public (opens inside the preview)
+
 export const portfolioSet = [
+  {
+    name: 'ProfileFlow mobile onboarding redesign',
+    title: 'ProfileFlow',
+    subTitle: '8-step profile wizard, redesigned mobile-first',
+    description:
+      'A redesign of my desktop ProfileFlow profile wizard as a mobile-first experience. I audited the original flow, fixed duplicated sections, unclear grouping and small touch targets, then built a token-based design system in Figma (colour, type and spacing variables plus components). The coded prototype works end to end: NIC-based date-of-birth autofill, inline validation, date picker, searchable dropdowns, range sliders, OTP and document upload. Prototype coded with AI assistance; sample data only.',
+    image: null,
+    prototype: '/prototypes/profileflow/index.html',
+    cover: '/images/portfolio/profileflow_cover.png',
+    primaryColors: ['#5732F9', '#1D1A3A'],
+    designTech: [{ label: 'Figma' }],
+    devTech: [
+      { label: 'HTML', icon: 'html' },
+      { label: 'CSS', icon: 'css' },
+      { label: 'JavaScript', icon: 'js' },
+    ],
+    referenceLink: null,
+  },
   {
     name: 'Sampath Bank Ultra Rewards Points System',
     title: 'Sampath Bank Ultra Rewards',
