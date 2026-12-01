@@ -1,0 +1,108 @@
+.portfolio {
+  background-color: #1f1f20;
+  background: linear-gradient(90deg, rgb(24 23 29) 0%, rgb(34 34 37) 49%, rgb(39 39 47) 100%);
+  padding: 0 42px !important;
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  padding-top: 150px !important;
+  @media (max-width: 992px) {
+    padding: 118px 0;
+    padding: 118px 42px 42px 42px !important;
+  }
+  .portfolio-page {
+    max-width: 1280px;
+    display: flex;
+    justify-content: center;
+    .portfolio-container {
+      display: flex;
+      padding: 0;
+
+      .title-container {
+        width: 20%;
+        .iml-sub-title {
+          font-size: 26px;
+          font-weight: 500;
+          margin-bottom: 10px;
+          margin-top: 20px;
+        }
+        .iml-desc {
+          font-size: 18px;
+          font-weight: 400;
+          margin-bottom: 30px;
+          opacity: 0.5;
+        }
+      }
+
+      .items-container {
+        width: 80%;
+        .items-set {
+          width: 100%;
+          display: flex;
+          flex-wrap: wrap;
+          .item {
+            width: 33.33%;
+            padding: 20px;
+            color: #ffffff;
+
+            @media (max-width: 768px) {
+              width: 100%;
+              padding: 20px 0;
+            }
+            .item-box-wrapper {
+              .item-box {
+                width: 100%;
+                min-height: 200px;
+                background-color: #272727;
+                border-radius: 10px;
+                box-shadow:
+                  0 10px 15px -3px #0000001a,
+                  0 4px 6px -2px #0000000d !important;
+                transition: 0.2s ease-out;
+                margin-bottom: 10px;
+                cursor: pointer;
+                background-size: cover;
+                background-position: center;
+                &:hover {
+                  transform: perspective(999px) rotateX(7deg) translate3d(0, -4px, 5px);
+                }
+              }
+              .main-title {
+                font-size: 16px;
+                font-weight: 600;
+                color: #dbd8e5;
+              }
+              .sub-title {
+                font-size: 15px;
+                font-weight: 400;
+                color: #dbd8e5;
+                opacity: 0.7;
+              }
+            }
+          }
+        }
+      }
+
+      @media (max-width: 1200px) {
+        flex-direction: column;
+
+        .title-container {
+          width: 100%;
+        }
+
+        .items-container {
+          width: 100%;
+          .items-set {
+          }
+        }
+      }
+    }
+  }
+  .iml-modal-wrapper {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1050;
+  }
+}
