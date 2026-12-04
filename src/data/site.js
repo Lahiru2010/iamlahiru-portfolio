@@ -73,3 +73,17 @@ export const process = [
   { n: 3, title: 'Build', text: 'React, Next.js or Vue components that match the design, pair-programmed with AI.', tone: 'cyan' },
   { n: 4, title: 'Ship', text: 'Launch, measure, and keep improving with real feedback.', tone: 'cyan' },
 ]
+
+export const CAREER_START = 2013
+
+// The Experience story, oldest first.
+// lane: 'w' start · 'v' design lane · 'c' dev lane · 'm' both lanes (centre)
+// side: which side of the line the text sits on, for centre stops
+export const story = [
+  { year: '2013', date: '2013', tag: 'the start', role: 'BSc (Hons) in IT', org: 'SLIIT · Computer Software Engineering', line: 'The logic came first.', lane: 'w', side: 'left' },
+  { year: '2013', date: '2013 – 2014', tag: '+ UI/UX', role: 'UI/UX Engineer', org: 'BPO Connect', line: 'First job, first interfaces. Design was the way in.', lane: 'v' },
+  { year: '2014', date: '2014 – 2017', tag: '+ engineering', role: 'Software Engineer', org: 'MillenniumIT', line: 'Three years deep in engineering — learning how real products get built.', lane: 'c' },
+  { year: '2017', date: '2017 – 2018', tag: '+ design × code', role: 'Senior UI/UX Engineer', org: 'findmyfare', line: 'Back to design, and now I could build what I drew.', lane: 'v' },
+  { year: '2018', date: '2018 – 2021', tag: '+ both lanes', role: 'Senior UI/UX Engineer', org: 'Creative Software', line: 'Somewhere here, the two lanes became one way of working.', lane: 'm', side: 'right' },
+  { year: '2021', date: 'Dec 2021 – Present', tag: '+ leadership', role: 'Associate Lead UI/UX Engineer', org: 'Creative Software', line: 'Now I help whole teams design it — and ship it.', lane: 'm', side: 'left' },
+]

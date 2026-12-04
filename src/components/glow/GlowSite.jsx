@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import BrainCanvas from './BrainCanvas'
 import HeroSplit from './HeroSplit'
+import ExperienceStory from './ExperienceStory'
 import {
   EMAIL,
   RESUME_URL,
@@ -12,7 +13,6 @@ import {
   creativeSkills,
   aiCards,
   featuredWork,
-  experience,
   process,
 } from '@/data/site'
 import { portfolioSet } from '@/data/portfolio'
@@ -253,25 +253,6 @@ function Work() {
   )
 }
 
-function Experience() {
-  return (
-    <section id="experience" className="g-section g-section--narrow">
-      <p className="kicker">Experience</p>
-      <h2 className="h2g center mb-40">Since 2013.</h2>
-      <ol className="timeline">
-        {experience.map((e) => (
-          <li key={e.role + e.org + e.date} className={`glass tl-item tl-item--${e.tone}`}>
-            <span className="tl-dot" aria-hidden="true" />
-            <p className="tl-date">{e.date}</p>
-            <h3 className="tl-role">{e.role}</h3>
-            <p className="muted">{e.org}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
 function Process() {
   return (
     <section id="process" className="g-section">
@@ -334,7 +315,7 @@ export default function GlowSite() {
         <Skills />
         <AiSection />
         <Work />
-        <Experience />
+        <ExperienceStory />
         <Process />
         <Contact />
       </main>

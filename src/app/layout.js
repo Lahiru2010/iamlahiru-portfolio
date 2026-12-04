@@ -1,5 +1,5 @@
 import localFont from 'next/font/local'
-import { JetBrains_Mono } from 'next/font/google'
+import { JetBrains_Mono, Instrument_Serif } from 'next/font/google'
 import './glow.css'
 
 // Self-hosted variable fonts (latin subset), from Google Fonts — SIL Open Font License.
@@ -24,6 +24,14 @@ const mono = JetBrains_Mono({
   variable: '--font-mono',
 })
 
+const serif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-serif',
+})
+
 export const metadata = {
   title: 'Lahiru Chathuranga | UI/UX Engineer',
   description:
@@ -38,7 +46,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   )
