@@ -14,14 +14,22 @@
 #   everything else is copied into the project at the same path
 #
 # It does NOT push. After it finishes:  git push && git push --tags
+# (git push sends main to both main and new-design: Vercel puts new-design live.)
 
 set -euo pipefail
+
+# Run from a temporary copy, so an update that replaces this script cannot break the run.
+if [ -z "${APPLY_UPDATE_COPY:-}" ]; then
+  _copy="$(mktemp)"
+  cp "${BASH_SOURCE[0]}" "$_copy"
+  APPLY_UPDATE_COPY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" exec bash "$_copy" "$@"
+fi
 
 red()   { printf '\033[31m%s\033[0m\n' "$*"; }
 green() { printf '\033[32m%s\033[0m\n' "$*"; }
 step()  { printf '\n\033[36m▸ %s\033[0m\n' "$*"; }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$APPLY_UPDATE_COPY/.." && pwd)"
 cd "$ROOT"
 
 ARG="${1:-}"
@@ -70,6 +78,15 @@ if [ -n "$DIRTY" ]; then
   red "✗ You have uncommitted changes. Commit or stash them first:"
   echo "$DIRTY"
   exit 1
+fi
+
+# Vercel deploys the live site from the new-design branch, so make a plain
+# `git push` send main to both main and new-design.
+if ! git config --get-all remote.origin.push 2>/dev/null | grep -q 'refs/heads/new-design'; then
+  git config --unset-all remote.origin.push 2>/dev/null || true
+  git config --add remote.origin.push refs/heads/main:refs/heads/main
+  git config --add remote.origin.push +refs/heads/main:refs/heads/new-design
+  echo "• git push now updates main and the live branch (new-design)"
 fi
 
 # ---- unpack ----------------------------------------------------------------
