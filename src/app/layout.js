@@ -1,4 +1,5 @@
 import localFont from 'next/font/local'
+import { JetBrains_Mono } from 'next/font/google'
 import './glow.css'
 
 // Self-hosted variable fonts (latin subset), from Google Fonts — SIL Open Font License.
@@ -16,6 +17,13 @@ const grotesk = localFont({
   variable: '--font-grotesk',
 })
 
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '600'],
+  display: 'swap',
+  variable: '--font-mono',
+})
+
 export const metadata = {
   title: 'Lahiru Chathuranga | UI/UX Engineer',
   description:
@@ -30,7 +38,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   )

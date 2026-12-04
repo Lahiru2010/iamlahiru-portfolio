@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import BrainCanvas from './BrainCanvas'
+import HeroSplit from './HeroSplit'
 import {
   EMAIL,
   RESUME_URL,
@@ -85,35 +86,6 @@ function Header() {
         <a href="#contact" className="btn btn--light btn--sm">Contact</a>
       </nav>
     </header>
-  )
-}
-
-function Hero() {
-  return (
-    <section className="hero" id="top">
-      <div className="orb hero-orb" />
-      <div className="ring hero-ring" />
-      <div className="ring2 hero-ring2" />
-      <div className="hero-far">
-        <span className="glass chip-f" style={{ left: '31%', top: '9%' }}>React</span>
-        <span className="glass chip-f" style={{ right: '31%', top: '13%' }}>Figma</span>
-        <span className="glass chip-f" style={{ right: '29%', bottom: '20%' }}>✦ AI workflow</span>
-      </div>
-      <div className="hero-photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/lahiru-hero.webp" alt="Lahiru Chathuranga" width={700} height={1210} fetchPriority="high" />
-      </div>
-      <div className="side-h side-h--left">
-        <p className="eyebrow eyebrow--cyan">LEFT BRAIN</p>
-        <h1 className="h1g">Half<br />developer.</h1>
-        <p className="side-sub">React · Next.js · Vue · AI</p>
-      </div>
-      <div className="side-h side-h--right">
-        <p className="eyebrow eyebrow--violet">RIGHT BRAIN</p>
-        <p className="h1g h1g--violet">Half<br />designer.</p>
-        <p className="side-sub">Figma · UX · Design systems</p>
-      </div>
-    </section>
   )
 }
 
@@ -353,32 +325,11 @@ function Footer() {
 /* ---------- page ---------- */
 
 export default function GlowSite() {
-  const rootRef = useRef(null)
-  const frame = useRef(0)
-
-  // Mouse parallax for the hero: writes CSS variables instead of React state.
-  const onMove = useCallback((e) => {
-    const root = rootRef.current
-    if (!root) return
-    const r = root.getBoundingClientRect()
-    const y = e.clientY - r.top
-    if (y > 900) return
-    const mx = ((e.clientX - r.left) / r.width) * 2 - 1
-    const my = (y / 900) * 2 - 1
-    cancelAnimationFrame(frame.current)
-    frame.current = requestAnimationFrame(() => {
-      root.style.setProperty('--mx', mx.toFixed(3))
-      root.style.setProperty('--my', my.toFixed(3))
-    })
-  }, [])
-
-  useEffect(() => () => cancelAnimationFrame(frame.current), [])
-
   return (
-    <div ref={rootRef} className="glow-site" onMouseMove={onMove}>
+    <div className="glow-site">
       <Header />
       <main>
-        <Hero />
+        <HeroSplit />
         <Intro />
         <Skills />
         <AiSection />
