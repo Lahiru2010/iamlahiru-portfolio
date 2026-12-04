@@ -53,6 +53,118 @@ function Particles({ seeds, kind, setRef }) {
   )
 }
 
+// Pixel trail that dissolves out of the code window towards the shoulder (photo coordinates, 420×726 box).
+const PIXELS = (() => {
+  let seed = 7
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  const out = []
+  for (let i = 0; i < 64; i++) {
+    const t = Math.pow(rnd(), 0.8)
+    const cx = 112 - t * 118
+    const cy = 214 + t * 132
+    const spread = 10 + t * 34
+    out.push({
+      x: Math.round((cx + (rnd() - 0.5) * 2 * spread) / 7) * 7,
+      y: Math.round((cy + (rnd() - 0.5) * 2 * spread * 0.7) / 7) * 7,
+      s: rnd() < 0.3 ? 12 : rnd() < 0.6 ? 9 : 7,
+      o: (0.95 - t * 0.55).toFixed(2),
+      c: ['#22D3EE', '#67E8F9', '#0EA5B7', '#A5F3FC'][Math.floor(rnd() * 4)],
+      d: (rnd() * 4).toFixed(2),
+      dur: (3 + rnd() * 3).toFixed(2),
+      dx: Math.round(-6 - rnd() * 14),
+      dy: Math.round(-4 + rnd() * 10),
+    })
+  }
+  return out
+})()
+
+function DevArt() {
+  return (
+    <div className="hs-art" aria-hidden="true">
+      {PIXELS.map((p, i) => (
+        <span
+          key={i}
+          className="hs-pix"
+          style={{
+            left: p.x,
+            top: p.y,
+            width: p.s,
+            height: p.s,
+            background: p.c,
+            '--o': p.o,
+            '--dx': `${p.dx}px`,
+            '--dy': `${p.dy}px`,
+            animationDelay: `-${p.d}s`,
+            animationDuration: `${p.dur}s`,
+          }}
+        />
+      ))}
+      <div className="hs-win">
+        <div className="hs-win__bar">
+          <i style={{ background: '#F87171' }} />
+          <i style={{ background: '#FBBF24' }} />
+          <i style={{ background: '#4ADE80' }} />
+        </div>
+        <p className="hs-win__tag">&lt;/&gt;</p>
+        <div className="hs-win__lines">
+          <span style={{ width: 34, background: '#A78BFA' }} />
+          <span style={{ width: 34, background: '#FACC15' }} />
+          <span style={{ width: 30, background: '#64748B' }} />
+        </div>
+        <div className="hs-win__lines">
+          <span style={{ width: 14, background: '#64748B' }} />
+          <span style={{ width: 36, background: '#22D3EE' }} />
+          <span style={{ width: 32, background: '#F472B6' }} />
+          <span style={{ width: 14, background: '#64748B' }} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CreArt() {
+  return (
+    <div className="hs-art" aria-hidden="true">
+      <svg className="hs-pen" width="420" height="726" viewBox="0 0 420 726">
+        <path className="hs-pen__link" d="M296 220 C 296 210, 300 204, 304 202" />
+        <path className="hs-pen__path" d="M296 220 C 340 226, 372 250, 388 290 S 404 350, 408 384" />
+        <circle cx="296" cy="220" r="5" />
+        <circle cx="388" cy="290" r="5" />
+        <circle cx="408" cy="384" r="5" />
+      </svg>
+      <div className="hs-frame">
+        <i style={{ left: -5, top: -5 }} />
+        <i style={{ right: -5, top: -5 }} />
+        <i style={{ left: -5, bottom: -5 }} />
+        <i style={{ right: -5, bottom: -5 }} />
+        <div className="hs-frame__card">
+          <span className="hs-frame__img">
+            <svg width="40" height="32" viewBox="0 0 40 32">
+              <circle cx="12" cy="10" r="4" fill="#EDE9FE" />
+              <path d="M2 30 L14 17 L22 24 L28 18 L38 30 Z" fill="#EDE9FE" />
+            </svg>
+          </span>
+          <span className="hs-frame__lines">
+            <span style={{ width: '100%' }} />
+            <span style={{ width: '70%' }} />
+          </span>
+        </div>
+        <svg className="hs-frame__cursor" width="26" height="30" viewBox="0 0 24 28">
+          <path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 15.8 L19.5 15.5 Z" fill="#1E1B4B" stroke="#F4F3FF" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      </div>
+      <div className="hs-swatch">
+        <span style={{ background: '#B9A3F5' }} />
+        <span style={{ background: '#F28DB2' }} />
+        <span style={{ background: '#7C3AED' }} />
+      </div>
+    </div>
+  )
+}
+
 function AiBadge() {
   return <span className="hs-ai">✦ AI</span>
 }
@@ -103,6 +215,7 @@ function DevLayer({ layerRef, setPart }) {
           <span className="hs-gridbox__grid" />
         </div>
 
+        <DevArt />
         <div className="hs-photo hs-photo--dev">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/lahiru-hero.webp" alt="" width={700} height={1210} />
@@ -196,6 +309,7 @@ function CreLayer({ layerRef, setPart }) {
           <rect x="129" y="65" width="10" height="10" fill="#F4F3FF" />
         </svg>
 
+        <CreArt />
         <div className="hs-photo hs-photo--cre">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/lahiru-hero.webp" alt="Lahiru Chathuranga" width={700} height={1210} fetchPriority="high" />
