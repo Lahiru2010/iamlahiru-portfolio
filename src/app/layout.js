@@ -1,33 +1,36 @@
 import localFont from 'next/font/local'
-import 'bootstrap/dist/css/bootstrap.min.css'
-import './globals.scss'
+import './glow.css'
 
-const barlow = localFont({
-  src: [
-    { path: './fonts/Barlow-Regular.ttf', weight: '400', style: 'normal' },
-    { path: './fonts/Barlow-Medium.ttf', weight: '500', style: 'normal' },
-    { path: './fonts/Barlow-SemiBold.ttf', weight: '600', style: 'normal' },
-    { path: './fonts/Barlow-Bold.ttf', weight: '700', style: 'normal' },
-    { path: './fonts/Barlow-ExtraBold.ttf', weight: '800', style: 'normal' },
-  ],
+// Self-hosted variable fonts (latin subset), from Google Fonts — SIL Open Font License.
+const inter = localFont({
+  src: './fonts/Inter-Latin.woff2',
+  weight: '400 700',
   display: 'swap',
-  variable: '--font-barlow',
+  variable: '--font-inter',
+})
+
+const grotesk = localFont({
+  src: './fonts/SpaceGrotesk-Latin.woff2',
+  weight: '500 700',
+  display: 'swap',
+  variable: '--font-grotesk',
 })
 
 export const metadata = {
   title: 'Lahiru Chathuranga | UI/UX Engineer',
   description:
-    'Portfolio of Lahiru Chathuranga — front-end developer and product designer crafting seamless experiences through creativity and code.',
+    'Lahiru Chathuranga — UI/UX engineer. Half developer, half designer: designs in Figma, builds in React, Next.js and Vue, and works side by side with AI to ship faster.',
 }
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#07060D',
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={barlow.variable}>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
       <body>{children}</body>
     </html>
   )

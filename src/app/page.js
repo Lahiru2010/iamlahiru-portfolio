@@ -1,5 +1,5 @@
-import HomeView from '@/components/HomeView'
+import GlowSite from '@/components/glow/GlowSite'
 
 export default function Page() {
-  return <HomeView />
+  return <GlowSite />
 }
