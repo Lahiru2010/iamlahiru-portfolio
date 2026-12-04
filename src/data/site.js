@@ -59,7 +59,7 @@ export const featuredWork = [
 
 // tone: 'cyan' | 'violet' | 'white' — colour of the timeline dot and date
 export const experience = [
-  { date: 'Dec 2021 – Jul 2025', role: 'Associate Lead UI/UX Engineer', org: 'Creative Software', tone: 'cyan' },
+  { date: 'Dec 2021 – Present', role: 'Associate Lead UI/UX Engineer', org: 'Creative Software', tone: 'cyan' },
   { date: '2018 – 2021', role: 'Senior UI/UX Engineer', org: 'Creative Software', tone: 'violet' },
   { date: '2017 – 2018', role: 'Senior UI/UX Engineer', org: 'findmyfare', tone: 'violet' },
   { date: '2014 – 2017', role: 'Software Engineer', org: 'MillenniumIT', tone: 'violet' },
