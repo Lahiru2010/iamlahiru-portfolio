@@ -1,0 +1,37 @@
+import localFont from 'next/font/local'
+import './glow.css'
+
+// Self-hosted variable fonts (latin subset), from Google Fonts — SIL Open Font License.
+const inter = localFont({
+  src: './fonts/Inter-Latin.woff2',
+  weight: '400 700',
+  display: 'swap',
+  variable: '--font-inter',
+})
+
+const grotesk = localFont({
+  src: './fonts/SpaceGrotesk-Latin.woff2',
+  weight: '500 700',
+  display: 'swap',
+  variable: '--font-grotesk',
+})
+
+export const metadata = {
+  title: 'Lahiru Chathuranga | UI/UX Engineer',
+  description:
+    'Lahiru Chathuranga — UI/UX engineer. Half developer, half designer: designs in Figma, builds in React, Next.js and Vue, and works side by side with AI to ship faster.',
+}
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#07060D',
+}
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
+      <body>{children}</body>
+    </html>
+  )
+}
