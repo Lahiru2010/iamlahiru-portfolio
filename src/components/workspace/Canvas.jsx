@@ -123,6 +123,7 @@ export default function Canvas({ selected, onSelectProject, onSectionInView, onN
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.cover} alt="" loading="lazy" />
+                  {p.compare && <span className="ws-pframe__badge">Before / after</span>}
                   <span className="ws-pframe__meta">
                     <span className="ws-pframe__title">{p.title}</span>
                     <span className="ws-pframe__sub">{p.subTitle}</span>

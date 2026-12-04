@@ -456,6 +456,7 @@ button.ws-file {
   border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
+  position: relative;
   outline: 2px solid transparent;
   box-shadow: 0 8px 24px rgba(22, 20, 31, 0.1);
   transition: transform 0.2s ease, box-shadow 0.2s ease, outline-color 0.2s ease;
@@ -476,6 +477,17 @@ button.ws-file {
   &__meta {
     display: block;
     padding: 12px 14px 14px;
+  }
+  &__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: $ink;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
   }
   &__title {
     display: block;
@@ -958,48 +970,6 @@ button.ws-file {
   }
 }
 
-// ---- Lightbox --------------------------------------------------------------------
-.ws-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(10, 10, 14, 0.82);
-  backdrop-filter: blur(6px);
-  display: flex;
-  flex-direction: column;
-  animation: ws-fade 0.2s ease both;
-  &__bar {
-    flex: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    font-weight: 600;
-  }
-  &__scroll {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    margin: 0 auto 24px;
-    width: min(1100px, calc(100% - 32px));
-    border-radius: 10px;
-    background: #222128;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    img {
-      width: 100%;
-      height: auto;
-    }
-  }
-  &__error {
-    margin: auto;
-    padding: 40px;
-    color: $muted;
-  }
-}
 .ws-spinner {
   margin: auto;
   width: 40px;

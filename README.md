@@ -7,6 +7,8 @@ Built with **Next.js (App Router)**, deployed on **Vercel**.
   Click any project frame to inspect it — colours, tech, live link, full preview.
 - **Code mode**: the same sections shown as source files, generated from the same data.
 - **Mobile**: page tabs under the top bar, inspector opens as a bottom sheet.
+- **Case studies**: every project has its own page at `/work/<slug>` with an optional
+  **before / after slider** (e.g. wireframe ↔ final UI).
 
 ## Run locally
 
@@ -20,7 +22,9 @@ npm run dev     # http://localhost:3000
 | What | File |
 | --- | --- |
 | Name, role, skills, journey, socials, résumé link | `src/data/profile.js` |
-| Projects (case-study frames) | `src/data/portfolio.js` |
+| Projects (case-study frames + pages) | `src/data/portfolio.js` |
+| Before / after slider for a project | add `compare: { before, after, beforeLabel, afterLabel }` to it in `portfolio.js` |
+| Problem / what I did / outcome text | add `caseStudy: { problem, role, outcome }` to it in `portfolio.js` |
 | Résumé PDF | put it at `public/resume/Resume_Lahiru_Chathuranga.pdf` |
 | Colours, spacing, fonts | `src/styles/workspace.scss` (tokens at the top) |
 
@@ -29,10 +33,12 @@ npm run dev     # http://localhost:3000
 ```
 src/
   app/                     layout.js (fonts, SEO), page.js, globals.scss, fonts/
+  app/work/[slug]/         one static case-study page per project
   components/workspace/    Workspace (state), TopBar, LeftPanel, Canvas, Inspector,
-                           CodeView, ContactForm, Lightbox, code.js, sections.js
+                           CodeView, ContactForm, code.js, sections.js
+  components/case/         CaseStudy, CompareSlider, FullPreview
   data/                    profile.js, portfolio.js
-  styles/workspace.scss
+  styles/workspace.scss, case.scss
 public/images/             logo, photo, portfolio covers, tech icons
 ```
 

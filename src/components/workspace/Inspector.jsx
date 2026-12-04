@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { profile, RESUME_URL } from '@/data/profile'
+import { slugOf } from '@/data/portfolio'
 
 const ICON_FILE = { jq: 'jquery' }
 const techIcon = (icon) => `/images/techs/portfolio/${ICON_FILE[icon] || icon}.png`
@@ -19,7 +21,7 @@ function Tech({ items }) {
   )
 }
 
-export default function Inspector({ project, onClear, onPreview }) {
+export default function Inspector({ project, onClear }) {
   if (!project) {
     return (
       <div className="ws-insp">
@@ -102,11 +104,9 @@ export default function Inspector({ project, onClear, onPreview }) {
       )}
 
       <div className="ws-insp__export">
-        {project.image && (
-          <button type="button" className="ws-btn ws-btn--accent ws-btn--block" onClick={() => onPreview(project)}>
-            View full preview
-          </button>
-        )}
+        <Link className="ws-btn ws-btn--accent ws-btn--block" href={`/work/${slugOf(project)}`}>
+          Open case study{project.compare ? ' · before / after' : ''}
+        </Link>
         {project.referenceLink ? (
           <a className="ws-btn ws-btn--outline ws-btn--block" href={project.referenceLink} target="_blank" rel="noopener noreferrer">
             Visit live site ↗

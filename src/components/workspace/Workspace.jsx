@@ -6,15 +6,13 @@ import LeftPanel from './LeftPanel'
 import Canvas from './Canvas'
 import CodeView from './CodeView'
 import Inspector from './Inspector'
-import Lightbox from './Lightbox'
-import { portfolioSet } from '@/data/portfolio'
+import { portfolioSet, slugOf } from '@/data/portfolio'
 
 
 export default function Workspace() {
   const [mode, setMode] = useState('design') // 'design' | 'code'
   const [active, setActive] = useState('home') // section in view
   const [selected, setSelected] = useState(null) // index of selected project, or null = you
-  const [preview, setPreview] = useState(null) // project shown in the lightbox
   const [isMobile, setIsMobile] = useState(false)
   const scrollingTo = useRef(null)
 
@@ -27,16 +25,12 @@ export default function Workspace() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  // Esc: close the preview first, then clear the selection
+  // Esc clears the selection
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return
-      if (preview) setPreview(null)
-      else setSelected(null)
-    }
+    const onKey = (e) => e.key === 'Escape' && setSelected(null)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [preview])
+  }, [])
 
   const goTo = useCallback(
     (id) => {
@@ -56,6 +50,19 @@ export default function Workspace() {
     if (index !== null) {
       document.getElementById(`project-${index}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     }
+  }, [])
+
+  // Coming back from a case study (/?p=<slug>): open the Case studies section with that project selected
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get('p')
+    const i = portfolioSet.findIndex((p) => slugOf(p) === slug)
+    if (i === -1) return
+    setActive('work')
+    setSelected(i)
+    requestAnimationFrame(() =>
+      document.getElementById(`project-${i}`)?.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    )
+    window.history.replaceState(null, '', '/')
   }, [])
 
   const onSectionInView = useCallback((id) => {
@@ -95,7 +102,7 @@ export default function Workspace() {
 
         {!isMobile && (
           <aside className="ws-inspector" aria-label="Inspector">
-            <Inspector project={project} onClear={() => setSelected(null)} onPreview={setPreview} />
+            <Inspector project={project} onClear={() => setSelected(null)} />
           </aside>
         )}
       </div>
@@ -110,12 +117,11 @@ export default function Workspace() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="ws-sheet__grip" aria-hidden="true" />
-            <Inspector project={project} onClear={() => setSelected(null)} onPreview={setPreview} />
+            <Inspector project={project} onClear={() => setSelected(null)} />
           </div>
         </div>
       )}
 
-      {preview && <Lightbox project={preview} onClose={() => setPreview(null)} />}
     </div>
   )
 }

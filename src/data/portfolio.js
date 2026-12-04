@@ -1,4 +1,5 @@
-// Your projects (newest / best first). Each one becomes a frame on the canvas.
+// Your projects (newest / best first). Each one becomes a frame on the canvas
+// and gets its own case-study page at /work/<slug>.
 // cover  = small image on the frame (in public/images/portfolio)
 // image  = big preview shown with "View full preview" (still on iamlahiru.com for most —
 //          copy them into public/images/portfolio/ and change the paths if that domain is gone)
@@ -7,6 +8,20 @@ export const portfolioSet = [
   {
     name: 'Sampath Bank Ultra Rewards Points System',
     title: 'Sampath Bank Ultra Rewards',
+    // Optional case-study text — any part you leave out is simply not shown
+    caseStudy: {
+      problem:
+        'Cardholders collected loyalty points but had no simple place to spend them on flights, hotels, vouchers and shopping.',
+      role: 'UI/UX design and the front-end build — flows, wireframes, visual design, then HTML, Sass and jQuery.',
+      // outcome: 'What changed for users or the bank — add it here.',
+    },
+    // Optional before/after slider (both images must have the same width/height ratio)
+    compare: {
+      before: '/images/portfolio/sampath-home-wireframe.svg',
+      beforeLabel: 'Wireframe',
+      after: '/images/portfolio/sampath-home.jpg',
+      afterLabel: 'Final UI',
+    },
     subTitle: 'Online rewards system in Sri Lanka',
     description:
       'This website is developed for Sampath Bank Ultra Rewards program which support users to spend their loyalty points in different ways such as for flight booking, hotel booking, buying vouchers for different merchants, Online shopping etc.',
@@ -268,3 +283,10 @@ export const portfolioSet = [
   //   referenceLink: 'aaaaaa',
   // },
 ]
+
+// URL-friendly name for each project, e.g. 'Sampath Bank Ultra Rewards' -> 'sampath-bank-ultra-rewards'
+export const slugOf = (p) =>
+  p.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
