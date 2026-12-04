@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import BrainCanvas from './BrainCanvas'
 import HeroSplit from './HeroSplit'
 import ExperienceStory from './ExperienceStory'
+import LogoBubbles from './LogoBubbles'
 import {
   EMAIL,
   RESUME_URL,
@@ -77,7 +78,10 @@ function Header() {
   return (
     <header className="g-header">
       <nav className="glass g-nav" aria-label="Main">
-        <a href="#top" className="g-logo">LC</a>
+        <a href="#top" className="g-logo" aria-label="Lahiru Chathuranga, back to top">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="g-logo-img" src="/images/logo.png" alt="" width={160} height={182} />
+        </a>
         <span className="nav-links">
           {navLinks.map((l) => (
             <a key={l.href} href={l.href}>{l.label}</a>
@@ -92,6 +96,7 @@ function Header() {
 function Intro() {
   return (
     <section className="intro">
+      <LogoBubbles className="intro-logo" />
       <p className="intro-text">
         I&apos;m Lahiru Chathuranga — a UI/UX engineer who designs in Figma, builds in React, Next.js and Vue,
         and works side by side with AI to ship faster. Since 2013.
