@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import BrainCanvas from './BrainCanvas'
-import HeroSplit from './HeroSplit'
+import HeroOrbit from './HeroOrbit'
 import ExperienceLevels from './ExperienceLevels'
 import LogoBubbles from './LogoBubbles'
 import {
@@ -217,7 +217,7 @@ export default function GlowSite() {
     <div className="glow-site">
       <Header />
       <main>
-        <HeroSplit />
+        <HeroOrbit />
         <Intro />
         <Skills />
         <AiSection />

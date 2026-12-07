@@ -114,3 +114,16 @@ export const levels = [
     tone: 'm',
   },
 ]
+
+// Hero orbit: what circles around me. `label` is the bottom-left caption — the second part is set in italic serif.
+// icon: 'ux' | 'proto' | 'system' | 'code' | 'ai' | 'bolt' | 'heart' | 'years'
+export const orbit = [
+  { title: 'UI/UX design', sub: 'Research → flows → UI', icon: 'ux', label: ['UI/UX', 'design'] },
+  { title: 'Figma prototypes', sub: 'Clickable, tested', icon: 'proto', label: ['Figma', 'prototypes'] },
+  { title: 'Design systems', sub: 'Tokens & components', icon: 'system', label: ['Design', 'systems'] },
+  { title: 'React & Next.js', sub: 'Production front-ends', icon: 'code', label: ['React &', 'Next.js'] },
+  { title: 'AI pair-programming', sub: 'Claude, Antigravity', icon: 'ai', label: ['AI', 'pair-programming'] },
+  { title: 'Supabase', sub: 'Auth, Postgres, storage', icon: 'bolt', label: ['Supabase'] },
+  { title: 'Hadamithuru', sub: 'Designed & built solo', icon: 'heart', label: ['Hadamithuru'] },
+  { title: '13+ years', sub: 'Since 2013', icon: 'years', label: ['13+', 'years'] },
+]
