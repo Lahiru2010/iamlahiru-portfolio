@@ -1099,31 +1099,27 @@ section[id] { scroll-margin-top: 96px; }
   position: absolute;
   left: 50%;
   top: 12%;
-  height: min(96%, 52vw);
-  aspect-ratio: 700 / 1210;
-  transform: translateX(-50%);
+  height: min(112%, 47vw);
+  aspect-ratio: 1081 / 1455;
+  transform: translateX(-48%);
   z-index: 0;
 }
-.ho-photo { position: absolute; inset: 0; z-index: 20; width: 100%; height: 100%; max-width: none; filter: drop-shadow(0 0 40px rgba(124, 58, 237, .25)); pointer-events: none; }
+.ho-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
+}
+.ho-photo img,
+.ho-photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.ho-photo canvas { opacity: 0; }
+.ho-photo.is-live canvas { opacity: 1; }
+.ho-photo.is-live img { visibility: hidden; }
 .ho-ring { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; transition: opacity .3s; }
 .ho-ring--back { z-index: 5; }
 .ho-ring--front { z-index: 25; }
-.ho-halo {
-  position: absolute;
-  left: 50%;
-  top: 2.6%;
-  width: 58%;
-  aspect-ratio: 1 / .2;
-  border-radius: 50%;
-  border: 3px solid #A5F3FC;
-  box-shadow: 0 0 18px 4px rgba(103, 232, 249, .55), 0 0 44px 10px rgba(139, 92, 246, .45), inset 0 0 14px 2px rgba(139, 92, 246, .6);
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.ho-halo--back { z-index: 15; }
-.ho-halo--front { z-index: 22; clip-path: inset(50% -40px -40px -40px); }
 .ho-chips { list-style: none; margin: 0; padding: 0; }
 .ho-chip { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .ho-chip button {
@@ -1224,7 +1220,7 @@ section[id] { scroll-margin-top: 96px; }
   .ho-visual { position: relative; inset: auto; height: clamp(440px, 92vw, 640px); margin: 8px calc(var(--ho-pad) * -1) 0; overflow: hidden; }
   .ho-visual::after { content: ''; position: absolute; inset: auto 0 0; height: 30%; z-index: 40; background: linear-gradient(rgba(8, 7, 15, 0), #08070F 85%); pointer-events: none; }
   .ho-glow { width: min(90vw, 560px); top: 4%; }
-  .ho-figure { top: 6%; height: 104%; }
+  .ho-figure { top: 6%; height: 122%; }
   .ho-chip button { padding: 5px 10px 5px 5px; gap: 7px; }
   .ho-chip__icon { width: 22px; height: 22px; }
   .ho-chip__txt strong { font-size: 11.5px; }

@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { orbit } from '@/data/site'
+import FaceCanvas from './FaceCanvas'
 
 // "Design & code, in orbit." hero.
 // Everything I do circles one idea: the skills and projects travel on a tilted ellipse around me. The half of the
 // ring that is behind me is drawn under the photo, the front half over it, so chips pass behind my head.
 // One chip at a time swings to the front and is named in the caption (bottom left). After the last one the ring
-// dims, a halo lights up and the headline turns to "One person. Everything around it." — then it starts again.
+// dims, I smile, and the headline turns to "One person. Everything around it." — then it starts again.
 // Positions animate through refs in one rAF loop; React only re-renders when the active chip or phase changes.
 
 const N = orbit.length
@@ -61,7 +62,7 @@ export default function HeroOrbit() {
   const frontRingRef = useRef(null)
   const backSvgRef = useRef(null)
   const frontSvgRef = useRef(null)
-  const haloRef = useRef(null)
+  const coreRef = useRef(false)
   const ctl = useRef({ jump: null, pause: false })
 
   const [active, setActive] = useState(0)
@@ -98,8 +99,8 @@ export default function HeroOrbit() {
       stacked = W <= STACKED_MAX
       PW = figure.clientWidth
       PH = figure.clientHeight
-      cx = PW / 2
-      cy = PH * 0.265
+      cx = PW * 0.476 // my face is a little left of the image centre
+      cy = PH * 0.27
       const vis = figure.parentElement.clientWidth
       rx = Math.min(PW * 0.92, stacked ? vis / 2 - 34 : W * 0.28)
       ry = rx * (stacked ? 0.26 : 0.2)
@@ -143,10 +144,6 @@ export default function HeroOrbit() {
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`
         el.style.opacity = op.toFixed(3)
         el.style.zIndex = depth > 0 ? String(30 + Math.round(depth * 10)) : String(10 + Math.round((depth + 1) * 5))
-      }
-      for (const h of haloRef.current.children) {
-        h.style.opacity = coreAmt.toFixed(3)
-        h.style.transform = `translate(-50%, -50%) scale(${(0.85 + coreAmt * 0.15).toFixed(3)})`
       }
     }
 
@@ -255,6 +252,7 @@ export default function HeroOrbit() {
     }
   }, [])
 
+  coreRef.current = core
   const item = orbit[active]
 
   return (
@@ -286,14 +284,7 @@ export default function HeroOrbit() {
             <ellipse ref={backRingRef} fill="none" stroke="url(#ho-ring-g)" strokeOpacity=".28" strokeWidth="1.2" />
           </svg>
 
-          {/* halo: back half behind my head, front half over it */}
-          <span className="ho-halos" ref={haloRef} aria-hidden="true">
-            <span className="ho-halo ho-halo--back" />
-            <span className="ho-halo ho-halo--front" />
-          </span>
-
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="ho-photo" src="/images/lahiru-hero.webp" alt="Lahiru Chathuranga" width={700} height={1210} fetchPriority="high" />
+          <FaceCanvas alt="Lahiru Chathuranga" coreRef={coreRef} />
 
           <svg className="ho-ring ho-ring--front" ref={frontSvgRef} aria-hidden="true">
             <path ref={frontRingRef} fill="none" stroke="url(#ho-ring-g)" strokeOpacity=".55" strokeWidth="1.4" />
