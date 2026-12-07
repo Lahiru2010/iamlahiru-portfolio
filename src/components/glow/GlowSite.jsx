@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import BrainCanvas from './BrainCanvas'
 import HeroSplit from './HeroSplit'
-import ExperienceStory from './ExperienceStory'
+import ExperienceLevels from './ExperienceLevels'
 import LogoBubbles from './LogoBubbles'
 import {
   EMAIL,
@@ -222,7 +222,7 @@ export default function GlowSite() {
         <Skills />
         <AiSection />
         <WorkSection />
-        <ExperienceStory />
+        <ExperienceLevels />
         <Process />
         <Contact />
       </main>

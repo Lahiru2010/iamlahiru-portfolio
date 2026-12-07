@@ -59,14 +59,58 @@ export const process = [
 
 export const CAREER_START = 2013
 
-// The Experience story, oldest first.
-// lane: 'w' start · 'v' design lane · 'c' dev lane · 'm' both lanes (centre)
-// side: which side of the line the text sits on, for centre stops
-export const story = [
-  { year: '2013', date: '2013', tag: 'the start', role: 'BSc (Hons) in IT', org: 'SLIIT · Computer Software Engineering', line: 'The logic came first.', lane: 'w', side: 'left' },
-  { year: '2013', date: '2013 – 2014', tag: '+ UI/UX', role: 'UI/UX Engineer', org: 'BPO Connect', line: 'First job, first interfaces. Design was the way in.', lane: 'v' },
-  { year: '2014', date: '2014 – 2017', tag: '+ engineering', role: 'Software Engineer', org: 'MillenniumIT', line: 'Three years deep in engineering — learning how real products get built.', lane: 'c' },
-  { year: '2017', date: '2017 – 2018', tag: '+ design × code', role: 'Senior UI/UX Engineer', org: 'findmyfare', line: 'Back to design, and now I could build what I drew.', lane: 'v' },
-  { year: '2018', date: '2018 – 2021', tag: '+ both lanes', role: 'Senior UI/UX Engineer', org: 'Creative Software', line: 'Somewhere here, the two lanes became one way of working.', lane: 'm', side: 'right' },
-  { year: '2021', date: 'Dec 2021 – Present', tag: '+ leadership', role: 'Associate Lead UI/UX Engineer', org: 'Creative Software', line: 'Now I help whole teams design it — and ship it.', lane: 'm', side: 'left' },
+// The Experience section: one character who levels up with every job (oldest first).
+// image: public/images/journey/level/stage-N.webp · unlocks: skills/tools that job added.
+// tone: 'c' dev (cyan) · 'v' design (violet) · 'm' both
+export const EDUCATION = 'BSc (Hons) in IT · SLIIT'
+
+export const levels = [
+  {
+    date: '2013 – 2014',
+    role: 'UI/UX Engineer',
+    org: 'BPO Connect',
+    line: 'First job, first interfaces. A sketchbook and a lot of curiosity.',
+    unlocks: ['UI design', 'HTML & CSS', 'Photoshop'],
+    tone: 'v',
+  },
+  {
+    date: '2014 – 2017',
+    role: 'Software Engineer',
+    org: 'MillenniumIT',
+    line: 'Three years deep in engineering — learning how real products get built.',
+    unlocks: ['Java & Vaadin', 'Mobile apps', 'Product engineering'],
+    tone: 'c',
+  },
+  {
+    date: '2017 – 2018',
+    role: 'Senior UI/UX Engineer',
+    org: 'findmyfare',
+    line: 'Back to design — and now I could build what I drew.',
+    unlocks: ['Angular', 'Booking-flow UX', 'Sass'],
+    tone: 'v',
+  },
+  {
+    date: '2018 – 2021',
+    role: 'Senior UI/UX Engineer',
+    org: 'Creative Software',
+    line: 'Somewhere here, design and code became one way of working.',
+    unlocks: ['Vue.js', 'Figma', 'Design systems'],
+    tone: 'm',
+  },
+  {
+    date: 'Dec 2021 – Jul 2025',
+    role: 'Associate Lead UI/UX Engineer',
+    org: 'Creative Software',
+    line: 'Helping whole teams design it — and ship it.',
+    unlocks: ['Leading UI teams', 'React & Next.js', 'Design reviews'],
+    tone: 'm',
+  },
+  {
+    date: '2025 – Now',
+    role: 'Product designer & engineer',
+    org: 'Hadamithuru · freelance',
+    line: 'Whole products, end to end — with AI as my teammate.',
+    unlocks: ['AI pair-programming', 'Next.js + Supabase', 'End-to-end products'],
+    tone: 'm',
+  },
 ]
