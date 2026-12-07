@@ -3,8 +3,9 @@
 import { useEffect, useRef } from 'react'
 
 // "Half developer / half designer" hero.
-// One photo, two worlds: left of the divider is the developer layer (logic, code, AI pair-programming),
-// right of it the designer layer (UX, colour, type, AI exploration). The divider follows the cursor
+// Two versions of me, two worlds: left of the divider is the developer layer (the real photo; logic, code,
+// AI pair-programming), right of it the designer layer (my 3D avatar, lined up with the photo; UX, colour,
+// type, AI exploration). The divider follows the cursor
 // (or a finger), and sweeps by itself until someone moves over the hero. Code and design symbols
 // stream out from behind the character. Everything animates through refs, so React never re-renders.
 
@@ -312,7 +313,7 @@ function CreLayer({ layerRef, setPart }) {
         <CreArt />
         <div className="hs-photo hs-photo--cre">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/lahiru-hero.webp" alt="Lahiru Chathuranga" width={700} height={1210} fetchPriority="high" />
+          <img src="/images/lahiru-hero-avatar.webp" alt="Lahiru Chathuranga as a 3D avatar" width={700} height={1210} fetchPriority="high" />
           <span className="hs-mask hs-mask--warm" />
         </div>
       </div>

@@ -247,6 +247,7 @@ section[id] { scroll-margin-top: 96px; }
 }
 .hs-mask--tint { background: linear-gradient(180deg, #22D3EE, #0E7490); mix-blend-mode: color; opacity: .9; }
 .hs-mask--scan { background: repeating-linear-gradient(0deg, rgba(103, 232, 249, .16) 0 1px, transparent 1px 4px); }
+.hs-photo--cre .hs-mask { -webkit-mask-image: url(/images/lahiru-hero-avatar.webp); mask-image: url(/images/lahiru-hero-avatar.webp); }
 .hs-mask--warm { background: linear-gradient(160deg, rgba(196, 181, 253, .9), rgba(244, 114, 182, .75) 55%, rgba(251, 191, 36, .6)); mix-blend-mode: soft-light; }
 
 /* artwork around the character (photo coordinates, behind the photo) */
