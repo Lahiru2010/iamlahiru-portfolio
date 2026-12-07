@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ProfileFlow Mobile Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday product UI: calm, clear, trustworthy
+   IDEA   a shipped iPhone app — the ProfileFlow onboarding wizard
+   PICTURE the working phone screen itself, centred; notes beside it on wide screens
+   COLOUR ProfileFlow tokens from the Figma redesign: white/lavender canvas, ink #1D1A3A, brand #5732F9
+   TYPE   SF Pro (system) with Inter fallback
+   LAYOUT laptop: notes left, phone right; phone: the app fills the screen */
+:root{color-scheme:light dark;--stage:light-dark(#E7E5F0,#100E18);--stage-ink:light-dark(#1D1A3A,#ECEAF6);--stage-ink2:light-dark(#5B5876,#A9A6C0);
+--p:#5732F9;--p2:#4321D6;--ps:#EFEBFF;--pm:#D9D0FF;--ink:#1D1A3A;--ink2:#5B5876;--ink3:#74728A;--line:#E3E1EC;--line2:#C9C6D6;--canvas:#F6F5FA;--surf:#fff;--sub:#F1F0F6;--err:#D92D20;--errb:#FEF3F2;--ok:#067647;--okb:#ECFDF3;--warn:#B54708;--warnb:#FFFAEB}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--stage-ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px}
+.notes{max-width:340px;display:none}
+.notes h1{font-size:34px;line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.notes p{color:var(--stage-ink2);margin:0 0 16px}
+.notes ul{margin:0 0 20px;padding-left:18px;color:var(--stage-ink2)}
+.notes li{margin:4px 0}
+.notes .reset{border:1px solid currentColor;border-radius:12px;padding:10px 16px;color:var(--stage-ink);min-height:44px}
+@media(min-width:900px){.notes{display:block}}
+.phone{position:relative;width:390px;height:min(844px,calc(100vh - 48px));border-radius:48px;overflow:hidden;background:var(--surf);color:var(--ink);box-shadow:0 0 0 10px #15131f,0 30px 60px -20px rgba(20,16,50,.45);color-scheme:light;flex:none}
+.sbar{position:absolute;top:0;left:0;right:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-weight:600;font-size:16px;z-index:5;pointer-events:none}
+.sbar i{display:inline-block;width:3px;background:var(--ink);border-radius:1px;margin-left:2px;vertical-align:bottom}
+.bat{display:inline-block;width:25px;height:12px;border:1px solid var(--ink2);border-radius:4px;margin-left:6px;position:relative;vertical-align:middle}
+.bat:after{content:"";position:absolute;inset:2px;background:var(--ink);border-radius:2px}
+#app{position:absolute;inset:47px 0 0 0}
+@media(max-width:520px){.stage{padding:0}.phone{width:100%;height:100%;border-radius:0;box-shadow:none}.sbar{display:none}#app{inset:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surf)}
+.scr.cv{background:var(--canvas)}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+.pad{padding:24px}
+.hi{display:flex;justify-content:center;padding:8px 0}
+.hi:before{content:"";width:134px;height:5px;border-radius:3px;background:var(--ink)}
+@media(max-width:520px){.hi{display:none}}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:20px;letter-spacing:-.01em}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--p);color:#fff;display:grid;place-items:center}
+h2.t{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:32px 0 8px;font-weight:700}
+.lead{color:var(--ink2);margin:0}
+.ic{flex:none;display:block}
+/* fields */
+.form{display:flex;flex-direction:column;gap:20px}
+.fld{display:flex;flex-direction:column;gap:8px}
+.fld[hidden]{display:none}
+.lbl{font-size:14px;line-height:20px;font-weight:500;color:var(--ink)}
+.lbl .o{color:var(--ink3);font-weight:400}
+.box{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border:1px solid var(--line2);border-radius:12px;background:var(--surf);transition:border-color .15s,box-shadow .15s;width:100%;text-align:left}
+.box:focus-within,button.box:focus-visible{border-color:var(--p);box-shadow:0 0 0 4px rgba(87,50,249,.16);outline:0}
+.box.err{border-color:var(--err);background:var(--errb)}
+.box input{flex:1;border:0;outline:0;background:transparent;font-size:16px;height:100%;padding:0}
+.box input::placeholder,.box .ph{color:var(--ink3)}
+.box .v{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box .pre{display:flex;align-items:center;gap:12px;color:var(--ink2);font-weight:500}
+.box .pre:after{content:"";width:1px;height:24px;background:var(--line)}
+.box .ic{color:var(--ink2)}
+.box.err .ic{color:var(--err)}
+.eye{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center;border-radius:22px}
+.help{margin:0;font-size:13px;line-height:18px;color:var(--ink2);display:flex;gap:6px;align-items:flex-start}
+.help:empty{display:none}
+.help.e{color:var(--err)}
+.help.ok{color:var(--ok)}
+textarea.ta{width:100%;min-height:104px;border:1px solid var(--line2);border-radius:12px;padding:14px 16px;font-size:16px;resize:vertical;outline:0;background:var(--surf)}
+textarea.ta:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(87,50,249,.16)}
+.cnt{font-size:13px;color:var(--ink3);text-align:right;margin-top:-4px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.eq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.chips.eq .chip{padding:0 8px}
+.chip{min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:var(--surf);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;transition:background .15s,border-color .15s}
+.chip[aria-checked=true],.chip[aria-pressed=true]{background:var(--ps);border:1.5px solid var(--p);color:var(--p)}
+.chip:focus-visible,.btn:focus-visible,.icb:focus-visible,.row:focus-visible,.sw:focus-visible{outline:3px solid rgba(87,50,249,.45);outline-offset:2px}
+.chips.err .chip{border-color:var(--err)}
+/* buttons */
+.btn{height:52px;border-radius:12px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px;width:100%;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.985)}
+.btn.pri{background:var(--p);color:#fff}
+.btn.pri:hover{background:var(--p2)}
+.btn.sec{background:var(--surf);color:var(--p);border:1.5px solid var(--p)}
+.btn.gh{color:var(--p);height:44px}
+.btn.dan{background:var(--err);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{color:var(--p);font-weight:600;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.icb{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--ink)}
+.icb:hover{background:var(--sub)}
+/* checkbox / switch */
+.cb{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 0;cursor:pointer;font-size:15px}
+.cb input{position:absolute;opacity:0;width:1px;height:1px}
+.cb .bx{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;flex:none;color:#fff;background:var(--surf)}
+.cb input:checked+.bx{background:var(--p);border-color:var(--p)}
+.cb input:focus-visible+.bx{outline:3px solid rgba(87,50,249,.45);outline-offset:2px}
+.cb .bx svg{opacity:0}.cb input:checked+.bx svg{opacity:1}
+.cb.err .bx{border-color:var(--err)}
+.swr{display:flex;align-items:center;gap:12px;min-height:56px}
+.swr .tx{flex:1}
+.swr .tx b{display:block;font-weight:500;font-size:15px}
+.swr .tx span{font-size:13px;color:var(--ink2)}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--line2);position:relative;flex:none;transition:background .2s}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--p)}
+.sw[aria-checked=true]:after{transform:translateX(20px)}
+/* range */
+.rg .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rg .val{color:var(--p);font-weight:600;font-size:14px;white-space:nowrap}
+.rtrack{position:relative;height:44px}
+.rtrack .rail,.rtrack .fill{position:absolute;top:19px;height:6px;border-radius:3px}
+.rtrack .rail{left:0;right:0;background:var(--line)}
+.rtrack .fill{background:var(--p)}
+.rtrack input{position:absolute;left:-14px;right:-14px;width:calc(100% + 28px);top:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.rtrack input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--p);box-shadow:0 2px 6px rgba(28,26,58,.2);cursor:grab}
+.rtrack input::-moz-range-thumb{pointer-events:auto;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--p);box-shadow:0 2px 6px rgba(28,26,58,.2);cursor:grab}
+.rtrack input::-webkit-slider-runnable-track{background:none}
+.rtrack input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(87,50,249,.25)}
+.rscale{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-top:-6px}
+/* tags */
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--ps);color:var(--p);border-radius:999px;padding:0 4px 0 12px;height:36px;font-size:14px;font-weight:500}
+.tag button{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;color:var(--p)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sugg .chip{min-height:36px;font-size:13px;border-style:dashed;color:var(--ink2)}
+/* file */
+.drop{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px dashed var(--line2);border-radius:12px;background:var(--canvas);cursor:pointer;min-height:64px}
+.drop:focus-within{border-color:var(--p)}
+.drop.err{border-color:var(--err);background:var(--errb)}
+.drop.has{border-style:solid;background:var(--surf)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop .th{width:40px;height:40px;border-radius:8px;background:var(--ps);color:var(--p);display:grid;place-items:center;flex:none;overflow:hidden}
+.drop .th img{width:100%;height:100%;object-fit:cover}
+.drop .tx{flex:1;font-size:14px}
+.drop .tx b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop .tx span{color:var(--ink2);font-size:13px}
+/* otp */
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.otp input{height:56px;text-align:center;font-size:22px;font-weight:600;border:1px solid var(--line2);border-radius:12px;outline:0;background:var(--surf);width:100%}
+.otp input:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(87,50,249,.16)}
+.otp.err input{border-color:var(--err)}
+.otp.ok input{border-color:var(--ok);background:var(--okb)}
+/* wizard */
+.whd{background:var(--surf);border-bottom:1px solid var(--line)}
+.whd .r{display:flex;align-items:center;gap:4px;padding:4px 8px}
+.whd .tt{flex:1}
+.whd .tt small{display:block;color:var(--p);font-size:12px;font-weight:600;line-height:16px}
+.whd .tt b{display:block;font-size:17px;font-weight:600;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{display:flex;gap:4px;padding:4px 16px 12px}
+.segs i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.segs i.d,.segs i.c{background:var(--p)}
+.segs i.a{background:#F79009}
+.wc{padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.intro{color:var(--ink2);font-size:15px;margin:0}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:20px 16px 24px;display:flex;flex-direction:column;gap:20px}
+.card h3{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.card h3+p{margin:-16px 0 0;font-size:13px;color:var(--ink2)}
+.note{display:flex;gap:12px;padding:12px 16px;border-radius:12px;background:var(--ps);color:var(--p)}
+.note b{display:block;font-size:14px;color:var(--p2)}
+.note span{font-size:13px;color:var(--ink)}
+.note.e{background:var(--errb);border:1px solid var(--err);color:var(--err)}
+.note.e b{color:var(--err)}
+.note.w{background:var(--warnb);color:var(--warn)}
+.note.w b{color:var(--warn)}
+.wft{background:var(--surf);border-top:1px solid var(--line);padding:10px 16px 0}
+.saved{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--ink3);height:22px;margin-bottom:6px}
+.acts{display:flex;gap:12px}
+.acts .sec{width:112px;flex:none}
+/* welcome */
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 24px}
+.av{width:44px;height:44px;border-radius:22px;background:var(--ps);color:var(--p);font-weight:600;font-size:14px;display:grid;place-items:center}
+.badge{width:48px;height:48px;border-radius:16px;background:var(--p);color:#fff;display:grid;place-items:center}
+.wh1{font-size:24px;line-height:30px;letter-spacing:-.01em;margin:12px 0 8px;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px;color:var(--ink2);font-weight:500}
+.meta span{display:inline-flex;gap:6px;align-items:center}
+.meta .ic{color:var(--p)}
+.slist{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:8px 8px;margin-top:24px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 8px;min-height:52px;border-radius:12px;width:100%;text-align:left}
+.row:hover{background:var(--canvas)}
+.row .n{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:14px;font-weight:600;background:var(--sub);color:var(--ink2);flex:none}
+.row .n.d{background:var(--okb);color:var(--ok)}
+.row .n.c{background:var(--p);color:#fff}
+.row .n.a{background:var(--warnb);color:var(--warn)}
+.row .tx{flex:1}
+.row .tx b{display:block;font-weight:500;font-size:15px}
+.row .tx span{font-size:13px;color:var(--ink2)}
+.row .tx span.d{color:var(--ok)}.row .tx span.a{color:var(--warn)}
+.row>.ic{color:var(--ink3)}
+.row.cur{background:var(--ps)}
+.prog{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:20px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--p);border-radius:4px}
+.wfoot{background:var(--surf);border-top:1px solid var(--line);padding:12px 24px 0;display:flex;flex-direction:column;gap:4px}
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(20,16,40,.42);z-index:40;opacity:0;transition:opacity .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:var(--surf);border-radius:24px 24px 0 0;z-index:41;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.open .scrim{opacity:1}.open .sheet{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line2);margin:8px auto 0}
+.shd{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 24px}
+.shd h4{flex:1;margin:0;font-size:17px;font-weight:600}
+.sbd{overflow-y:auto;padding:0 16px 16px}
+.sbd.p{padding:0 24px 24px}
+.sbd p{color:var(--ink2);margin:0 0 20px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 12px;border-radius:12px;text-align:left;font-size:16px}
+.opt:hover{background:var(--canvas)}
+.opt[aria-selected=true]{background:var(--ps);color:var(--p);font-weight:500}
+.opt .ic{margin-left:auto;color:var(--p)}
+.srch{margin:0 0 8px}
+.cal .nav{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+.cal .mt{font-weight:600;font-size:17px;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;border-radius:10px}
+.cal .mt:hover{background:var(--canvas)}
+.dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.dow span{font-size:12px;color:var(--ink3);font-weight:600;padding:6px 0}
+.days button{height:44px;border-radius:22px;font-size:16px}
+.days button:hover{background:var(--canvas)}
+.days button.td{box-shadow:inset 0 0 0 1.5px var(--pm)}
+.days button[aria-selected=true]{background:var(--p);color:#fff;font-weight:600}
+.days button[disabled]{color:var(--line2);cursor:not-allowed;background:none}
+.yrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:300px;overflow-y:auto}
+.yrs button{height:44px;border-radius:12px;font-size:15px}
+.yrs button:hover{background:var(--canvas)}
+.yrs button[aria-selected=true]{background:var(--p);color:#fff;font-weight:600}
+.sacts{display:flex;flex-direction:column;gap:8px}
+/* review & done */
+.rv{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rv .h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rv .h b{flex:1;font-size:16px;font-weight:600}
+.rv dl{margin:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:6px 12px;font-size:14px}
+.rv dt{color:var(--ink2)}
+.rv dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.rv .miss{font-size:13px;color:var(--warn);margin:0}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.done .ring{width:96px;height:96px;border-radius:48px;background:var(--okb);color:var(--ok);display:grid;place-items:center;margin-bottom:24px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.toast{position:absolute;left:16px;right:16px;bottom:120px;z-index:60;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;display:flex;gap:10px;align-items:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="notes">
+    <h1>ProfileFlow mobile prototype</h1>
+    <p>Every screen of the 8-step profile wizard, with working fields. Sample data only. Your answers stay in this browser.</p>
+    <ul>
+      <li>Sign in with any email and a 6+ character password. Type <b>wrong</b> as the password to see the error state.</li>
+      <li>Type an NIC number in step 1 and the date of birth and gender fill in.</li>
+      <li>Tap <b>Continue</b> with empty fields to see validation.</li>
+      <li>Open the list icon to jump between steps.</li>
+      <li>In step 8, any 6 digits verify the phone.</li>
+    </ul>
+    <button class="reset" id="resetAll" type="button">Reset prototype</button>
+  </aside>
+  <div class="phone" id="phone">
+    <div class="sbar" aria-hidden="true"><span>9:41</span><span><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="bat"></span></span></div>
+    <div id="app"></div>
+    <div id="sheetRoot"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script>
+{
+const PATHS={chevL:'<path d="m15 18-6-6 6-6"/>',chevR:'<path d="m9 18 6-6-6-6"/>',chevD:'<path d="m6 9 6 6 6-6"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',
+cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+eyeOff:'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+list:'<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+spark:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>'};
+const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmtDate=v=>{if(!v)return'';const[y,m,d]=v.split('-').map(Number);return `${d} ${MONTHS[m-1]} ${y}`};
+const iso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const todayISO=()=>{const t=new Date();return iso(t.getFullYear(),t.getMonth()+1,t.getDate())};
+const money=n=>n>=1000000?'LKR 1M+':n>=1000?`LKR ${Math.round(n/1000)}k`:`LKR ${n}`;
+const DISTRICTS=['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
+const YEARS=Array.from({length:57},(_,i)=>String(2026-i));
+const yes=['Yes','No'];
+const working=d=>['Employed','Self-employed'].includes(d.empStatus);
+
+const STEPS=[
+{title:'Basic identity',intro:'Tell us who you are. Details should match your National Identity Card.',sections:[
+ {title:'Personal identification',fields:[
+  {id:'fullName',type:'text',label:'Full name',req:1,ph:'As shown on your NIC',ac:'name',err:'Enter your full name'},
+  {id:'nic',type:'nic',label:'NIC number',req:1,ph:'e.g. 199512345678',help:'12 digits, or 9 digits followed by V'},
+  {id:'gender',type:'chips',label:'Gender',req:1,opts:['Male','Female'],eq:1},
+  {id:'dob',type:'date',label:'Date of birth',req:1,max:'today',min:'1930-01-01',help:'Filled in from your NIC. Please check it.'},
+  {id:'citizenship',type:'select',label:'Citizenship',req:1,opts:['Sri Lankan','Dual citizen (Sri Lanka + other)','Other']}]},
+ {title:'Contact information',sub:'We only use these to reach you about your account.',fields:[
+  {id:'mobile',type:'tel',label:'Mobile number',req:1,mobile:1},
+  {id:'altPhone',type:'tel',label:'Other number',opt:1},
+  {id:'email',type:'email',label:'Email address',req:1,ac:'email'},
+  {id:'contact',type:'multi',label:'How should we contact you?',help:'Choose all that apply',req:1,opts:[['Phone call','phone'],['WhatsApp','msg'],['SMS','sms'],['Email','mail']]},
+  {id:'bestTime',type:'chips',label:'Best time to reach you',opts:['Morning','Afternoon','Evening'],eq:1}]}]},
+{title:'Residential & legal',intro:'Where you live and who we can contact in an emergency.',sections:[
+ {title:'Home address',fields:[
+  {id:'addr1',type:'text',label:'Address line 1',req:1,ph:'House number and street',ac:'address-line1'},
+  {id:'addr2',type:'text',label:'Address line 2',opt:1,ph:'Apartment, lane or area',ac:'address-line2'},
+  {id:'city',type:'text',label:'City or town',req:1,ac:'address-level2'},
+  {id:'district',type:'select',label:'District',req:1,opts:DISTRICTS,search:1},
+  {id:'postal',type:'text',label:'Postal code',opt:1,num:1,max:5,pat:/^\d{5}$/,patErr:'Postal codes have 5 digits'},
+  {id:'residence',type:'chips',label:'Living arrangement',opts:['Own home','Rented','With family','Other']},
+  {id:'years',type:'select',label:'How long have you lived here?',opt:1,opts:['Less than 1 year','1–3 years','3–5 years','More than 5 years']}]},
+ {title:'Emergency contact',sub:'Someone we can call if we can’t reach you.',fields:[
+  {id:'ecName',type:'text',label:'Full name',req:1,err:'Enter your emergency contact’s name'},
+  {id:'ecRel',type:'select',label:'Relationship to you',req:1,opts:['Parent','Spouse','Sibling','Child','Friend','Other']},
+  {id:'ecPhone',type:'tel',label:'Mobile number',req:1,mobile:1}]},
+ {title:'Legal status',fields:[
+  {id:'marital',type:'chips',label:'Marital status',req:1,opts:['Single','Married','Divorced','Widowed']},
+  {id:'hasPassport',type:'switch',label:'I have a valid passport',sub:'We’ll ask for the number and expiry date'},
+  {id:'passportNo',type:'text',label:'Passport number',req:1,ph:'e.g. N1234567',pat:/^[A-Z]\d{7}$/i,patErr:'Use 1 letter followed by 7 digits',up:1,show:d=>d.hasPassport},
+  {id:'passportExp',type:'date',label:'Passport expiry date',req:1,min:'today',max:'2040-12-31',show:d=>d.hasPassport}]}]},
+{title:'Professional life',intro:'Your education and work, so we can match you with the right features.',sections:[
+ {title:'Education',fields:[
+  {id:'qual',type:'select',label:'Highest qualification',req:1,opts:['G.C.E. O/L','G.C.E. A/L','Diploma / HND','Bachelor’s degree','Master’s degree','Doctorate (PhD)']},
+  {id:'study',type:'text',label:'Field of study',opt:1,ph:'e.g. Software Engineering'},
+  {id:'inst',type:'text',label:'University or institute',opt:1},
+  {id:'gradYear',type:'select',label:'Year completed',opt:1,opts:YEARS,search:1}]},
+ {title:'Work',fields:[
+  {id:'empStatus',type:'chips',label:'Employment status',req:1,opts:['Employed','Self-employed','Student','Not working','Retired']},
+  {id:'jobTitle',type:'text',label:'Job title',req:1,ph:'e.g. UI/UX Engineer',show:working},
+  {id:'company',type:'text',label:'Company or business name',req:1,show:working},
+  {id:'industry',type:'select',label:'Industry',opt:1,opts:['IT & software','Banking & finance','Healthcare','Education','Manufacturing','Retail','Tourism & hospitality','Government','Other'],show:working},
+  {id:'experience',type:'select',label:'Total work experience',opt:1,opts:['Less than 1 year','1–3 years','3–5 years','5–10 years','More than 10 years']},
+  {id:'workMode',type:'chips',label:'Preferred way of working',opts:['On-site','Hybrid','Remote'],eq:1}]}]},
+{title:'Financial & lifestyle',note:['lock','Private by default','Only you can see these answers. Skip anything you’d rather not share.'],sections:[
+ {title:'Health & lifestyle',fields:[
+  {id:'insurance',type:'chips',label:'Do you have health insurance?',req:1,opts:yes,eq:1},
+  {id:'meds',type:'chips',label:'Do you take any regular medication?',opts:yes,eq:1},
+  {id:'food',type:'chips',label:'Food preference',opts:['Vegetarian','Non-vegetarian','Vegan']},
+  {id:'exercise',type:'select',label:'How often do you exercise?',opt:1,opts:['Rarely','1–2 times a week','3–4 times a week','Every day']},
+  {id:'smoke',type:'chips',label:'Do you smoke or drink?',opts:['No','Sometimes','Regularly'],eq:1}]},
+ {title:'Financial overview',sub:'Ranges are fine. Exact numbers aren’t needed.',fields:[
+  {id:'income',type:'range',label:'Monthly income',min:0,max:1000000,step:25000},
+  {id:'incomeSrc',type:'select',label:'Main source of income',opt:1,opts:['Salaried employment','Business','Freelance','Investments','Other']},
+  {id:'banks',type:'multi',label:'Banks you have accounts with',help:'Choose all that apply',opts:[['Commercial Bank'],['BOC'],['Sampath'],['HNB'],['People’s Bank'],['Other']]},
+  {id:'credit',type:'chips',label:'Do you use a credit card?',opts:yes,eq:1},
+  {id:'expenses',type:'range',label:'Monthly expenses',min:0,max:1000000,step:25000}]}]},
+{title:'Digital & preferences',intro:'How you use technology and how you’d like us to talk to you.',sections:[
+ {title:'Online presence',fields:[
+  {id:'linkedin',type:'url',label:'LinkedIn profile',opt:1,ph:'linkedin.com/in/yourname'},
+  {id:'website',type:'url',label:'Portfolio or website',opt:1,ph:'yourname.com'},
+  {id:'devices',type:'multi',label:'Devices you use',opts:[['Smartphone'],['Laptop'],['Tablet'],['Desktop']]}]},
+ {title:'Preferences',fields:[
+  {id:'lang',type:'chips',label:'Preferred language',req:1,opts:['සිංහල','தமிழ்','English'],eq:1},
+  {id:'nEmail',type:'switch',label:'Email updates',sub:'Account news and reminders'},
+  {id:'nSms',type:'switch',label:'SMS alerts',sub:'Security codes and urgent notices'},
+  {id:'nPush',type:'switch',label:'Push notifications',sub:'Messages and activity'},
+  {id:'theme',type:'chips',label:'App appearance',opts:['Light','Dark','System'],eq:1}]}]},
+{title:'Skills & hobbies',intro:'Tell us what you’re good at and what you enjoy.',sections:[
+ {title:'Skills',fields:[
+  {id:'skills',type:'tags',label:'Your skills',req:1,help:'Type a skill and press Enter, or tap a suggestion',sugg:['UI design','UX research','Figma','Vue.js','Angular','Prototyping','Design systems']},
+  {id:'english',type:'chips',label:'English level',opts:['Basic','Good','Fluent'],eq:1},
+  {id:'langs',type:'multi',label:'Other languages you speak',opts:[['Sinhala'],['Tamil'],['Hindi'],['Japanese'],['Other']]}]},
+ {title:'Hobbies',fields:[
+  {id:'hobbies',type:'multi',label:'Hobbies and interests',opts:[['Reading'],['Music'],['Sports'],['Travel'],['Cooking'],['Gaming'],['Photography'],['Art']]},
+  {id:'about',type:'textarea',label:'A little about you',opt:1,max:200,ph:'A sentence or two others will see on your profile'}]}]},
+{title:'Travel & logistics',intro:'How you get around and when you’re available.',sections:[
+ {title:'Travel',fields:[
+  {id:'travelFreq',type:'chips',label:'How often do you travel?',req:1,opts:['Rarely','A few times a year','Monthly','Weekly']},
+  {id:'relocate',type:'chips',label:'Open to relocating?',opts:['Yes','No','Maybe'],eq:1},
+  {id:'transport',type:'multi',label:'How do you usually get around?',opts:[['Car'],['Motorbike'],['Bus'],['Train'],['Three-wheeler']]}]},
+ {title:'Driving',fields:[
+  {id:'hasLicence',type:'switch',label:'I have a driving licence'},
+  {id:'licenceNo',type:'text',label:'Licence number',req:1,up:1,ph:'e.g. B1234567',show:d=>d.hasLicence},
+  {id:'vehicles',type:'multi',label:'Vehicle classes',req:1,opts:[['Light vehicle (B)'],['Motorcycle (A)'],['Heavy vehicle (C)']],show:d=>d.hasLicence}]},
+ {title:'Availability',fields:[
+  {id:'availFrom',type:'date',label:'Available from',opt:1,min:'today',max:'2030-12-31'}]}]},
+{title:'Security & verification',intro:'Last step. This keeps your account and your data safe.',sections:[
+ {title:'Verify your mobile',fields:[{id:'otp',type:'otp',label:'Enter the 6-digit code we sent',req:1}]},
+ {title:'Identity document',sub:'A clear photo of your NIC. JPG, PNG or PDF.',fields:[
+  {id:'nicFront',type:'file',label:'NIC — front',req:1},
+  {id:'nicBack',type:'file',label:'NIC — back',req:1}]},
+ {title:'Account security',fields:[
+  {id:'twoFA',type:'chips',label:'Two-step verification',req:1,opts:['SMS code','Authenticator app'],eq:1},
+  {id:'secQ',type:'select',label:'Security question',req:1,opts:['Name of your first school','Your childhood nickname','City where your parents met','Name of your first pet']},
+  {id:'secA',type:'text',label:'Your answer',req:1,show:d=>!!d.secQ}]},
+ {title:'Confirm',fields:[
+  {id:'agreeAcc',type:'check',label:'I confirm these details are accurate',req:1,err:'Please confirm your details'},
+  {id:'agreeTerms',type:'check',label:'I agree to the Terms of Service and Privacy Policy',req:1,err:'You need to agree to continue'}]}]}
+];
+const FIELDS={};STEPS.forEach((s,si)=>s.sections.forEach(sec=>sec.fields.forEach(f=>{f.step=si;FIELDS[f.id]=f})));
+
+const SAMPLE={fullName:'Nimal Perera',nic:'199512345678',gender:'Male',dob:'1995-05-02',citizenship:'Sri Lankan',mobile:'71 234 5678',altPhone:'11 234 5678',email:'nimal.perera@example.com',contact:['Phone call','WhatsApp'],bestTime:'Afternoon',
+insurance:'Yes',meds:'No',food:'Non-vegetarian',smoke:'No',income:[400000,600000],incomeSrc:'Salaried employment',banks:['Commercial Bank','Sampath'],credit:'Yes',expenses:[200000,500000],nEmail:true,nSms:true,nPush:false,skills:[]};
+const fresh=()=>({view:'signin',step:0,data:JSON.parse(JSON.stringify(SAMPLE)),visited:[],errs:{},submitted:false,loginEmail:'nimal.perera@example.com',files:{}});
+let S=fresh();
+const KEY='profileflow-portfolio-v1';
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S={...fresh(),...o,errs:{},files:{}}}}catch(e){}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.data&&hot.data.data){S={...fresh(),...hot.data,errs:{},files:{}}}
+if(hot&&hot.snapshot)hot.snapshot(()=>({view:S.view,step:S.step,data:S.data,visited:S.visited,submitted:S.submitted,loginEmail:S.loginEmail}));
+let saveT;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({view:S.view,step:S.step,data:S.data,visited:S.visited,submitted:S.submitted,loginEmail:S.loginEmail}))}catch(e){}};
+const markSaving=()=>{const el=$('#saved');if(el)el.innerHTML=`${ic('refresh',14)} Saving…`;clearTimeout(saveT);saveT=setTimeout(()=>{persist();const e2=$('#saved');if(e2)e2.innerHTML=`${ic('cloud',16)} All changes saved`},500)};
+
+/* ---------- validation ---------- */
+const visible=f=>!f.show||f.show(S.data);
+const empty=v=>v==null||v===''||v===false||(Array.isArray(v)&&v.length===0);
+function parseNIC(v){v=(v||'').trim().toUpperCase();let y,d;
+ if(/^\d{9}[VX]$/.test(v)){y=1900+ +v.slice(0,2);d=+v.slice(2,5)}else if(/^\d{12}$/.test(v)){y=+v.slice(0,4);d=+v.slice(4,7)}else return null;
+ let g='Male';if(d>500){g='Female';d-=500}if(d<1||d>366)return null;
+ const ml=[31,29,31,30,31,30,31,31,30,31,30,31];let m=0;while(m<12&&d>ml[m]){d-=ml[m];m++}if(m>11)return null;
+ return{y,m:m+1,d,g}}
+function check(f){const v=S.data[f.id];
+ if(empty(v)){if(!f.req)return'';
+  return f.err||({chips:`Choose an option`,multi:`Choose at least one`,select:`Choose ${f.label.toLowerCase()}`,date:`Choose a date`,tags:`Add at least one skill`,file:`Upload a photo of your ${f.label.split('—')[1]?.trim()||'document'}`,otp:'Enter the 6-digit code',check:'Please tick this box'}[f.type]||`Enter your ${f.label.toLowerCase()}`)}
+ if(f.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return'Enter an email like name@example.com';
+ if(f.type==='tel'){const dg=v.replace(/\D/g,'');if(dg.length!==9)return'Enter 9 digits after +94';if(f.mobile&&dg[0]!=='7')return'Sri Lankan mobile numbers start with 7'}
+ if(f.type==='nic'&&!parseNIC(v))return'Enter a valid NIC, e.g. 199512345678 or 951232345V';
+ if(f.type==='url'&&!/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v))return'Enter a web address like example.com';
+ if(f.pat&&!f.pat.test(v))return f.patErr;
+ if(f.type==='otp'&&v.length!==6)return'Enter all 6 digits';
+ return''}
+const stepIssues=i=>{const out=[];STEPS[i].sections.forEach(s=>s.fields.forEach(f=>{if(visible(f)){const e=check(f);if(e)out.push([f.id,e])}}));return out};
+const status=i=>i===S.step&&S.view==='wizard'?'c':S.visited.includes(i)?(stepIssues(i).length?'a':'d'):'t';
+
+/* ---------- field rendering ---------- */
+const lbl=(f,forId=true)=>`<${forId?`label for="i-${f.id}"`:'span'} class="lbl" id="l-${f.id}">${esc(f.label)}${f.opt?' <span class="o">(optional)</span>':''}</${forId?'label':'span'}>`;
+const helpEl=(f,e)=>`<p class="help${e?' e':''}" id="h-${f.id}">${e?ic('alert',16)+esc(e):esc(f.help||'')}</p>`;
+function fieldHTML(f){const v=S.data[f.id],e=S.errs[f.id]||'',hid=visible(f)?'':' hidden';let body='';
+ const t=f.type;
+ if(['text','email','tel','nic','url'].includes(t)){
+  const typ=t==='email'?'email':t==='tel'?'tel':t==='url'?'url':'text';const im=t==='tel'||f.num?'numeric':t==='email'?'email':t==='url'?'url':'text';
+  body=lbl(f)+`<div class="box${e?' err':''}">${t==='tel'?'<span class="pre">+94</span>':''}<input id="i-${f.id}" data-id="${f.id}" type="${typ}" inputmode="${im}" value="${esc(v||'')}" placeholder="${esc(f.ph||(t==='tel'?'71 234 5678':''))}" ${f.ac?`autocomplete="${f.ac}"`:''} ${f.max?`maxlength="${f.max}"`:''} ${t==='nic'||f.up?'autocapitalize="characters"':''} aria-invalid="${!!e}" aria-describedby="h-${f.id}"></div>`+helpEl(f,e)}
+ else if(t==='select'||t==='date'){
+  const shown=t==='date'?fmtDate(v):v;
+  body=lbl(f,false)+`<button type="button" class="box${e?' err':''}" data-open="${t}" data-id="${f.id}" id="i-${f.id}" aria-haspopup="dialog" aria-labelledby="l-${f.id} i-${f.id}" aria-describedby="h-${f.id}"><span class="v${shown?'':' ph'}">${esc(shown||(t==='date'?'Choose a date':'Select an option'))}</span>${ic(t==='date'?'cal':'chevD')}</button>`+helpEl(f,e)}
+ else if(t==='chips'||t==='multi'){
+  const multi=t==='multi';
+  body=lbl(f,false)+(multi&&f.help?`<p class="help" style="margin-top:-4px">${esc(f.help)}</p>`:'')+`<div class="chips${f.eq?' eq':''}${e?' err':''}" role="${multi?'group':'radiogroup'}" aria-labelledby="l-${f.id}">`+
+  f.opts.map(o=>{const lab=multi?o[0]:o,on=multi?(v||[]).includes(lab):v===lab,icn=multi?(on?'check':o[1]):(on?'check':null);
+   return `<button type="button" class="chip" data-chip="${f.id}" data-val="${esc(lab)}" ${multi?`aria-pressed="${on}"`:`role="radio" aria-checked="${on}"`}>${icn?ic(icn,18):''}${esc(lab)}</button>`}).join('')+`</div><p class="help${e?' e':''}" id="h-${f.id}">${e?ic('alert',16)+esc(e):''}</p>`}
+ else if(t==='switch'){
+  body=`<div class="swr"><div class="tx"><b id="l-${f.id}">${esc(f.label)}</b>${f.sub?`<span>${esc(f.sub)}</span>`:''}</div><button type="button" class="sw" role="switch" aria-checked="${!!v}" aria-labelledby="l-${f.id}" data-sw="${f.id}"></button></div>`}
+ else if(t==='check'){
+  body=`<label class="cb${e?' err':''}"><input type="checkbox" data-cb="${f.id}" ${v?'checked':''} aria-describedby="h-${f.id}"><span class="bx">${ic('check',16)}</span><span>${esc(f.label)}</span></label>`+helpEl(f,e)}
+ else if(t==='range'){
+  const r=v||[f.min,f.max];
+  body=`<div class="rg"><div class="top"><span class="lbl" id="l-${f.id}">${esc(f.label)}</span><span class="val" id="rv-${f.id}">${money(r[0])} – ${money(r[1])}</span></div><div class="rtrack" data-rg="${f.id}"><span class="rail"></span><span class="fill" id="rf-${f.id}" style="${fillStyle(f,r)}"></span><input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${r[0]}" data-r="${f.id}" data-k="0" aria-label="${esc(f.label)} minimum"><input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${r[1]}" data-r="${f.id}" data-k="1" aria-label="${esc(f.label)} maximum"></div><div class="rscale"><span>${money(f.min)}</span><span>${money(f.max)}</span></div></div>`}
+ else if(t==='tags'){
+  const tags=v||[];
+  body=lbl(f)+(tags.length?`<div class="tags">${tags.map((x,i)=>`<span class="tag">${esc(x)}<button type="button" data-untag="${f.id}" data-i="${i}" aria-label="Remove ${esc(x)}">${ic('x',16)}</button></span>`).join('')}</div>`:'')+
+  `<div class="box${e?' err':''}">${ic('plus')}<input id="i-${f.id}" data-tag="${f.id}" type="text" placeholder="Add a skill" enterkeyhint="done" aria-describedby="h-${f.id}"></div>`+helpEl(f,e)+
+  `<div class="sugg">${f.sugg.filter(x=>!tags.includes(x)).map(x=>`<button type="button" class="chip" data-sug="${f.id}" data-val="${esc(x)}">${ic('plus',16)}${esc(x)}</button>`).join('')}</div>`}
+ else if(t==='textarea'){
+  body=lbl(f)+`<textarea class="ta" id="i-${f.id}" data-id="${f.id}" maxlength="${f.max}" placeholder="${esc(f.ph||'')}">${esc(v||'')}</textarea><div class="cnt" id="c-${f.id}">${(v||'').length} / ${f.max}</div>`}
+ else if(t==='file'){
+  const fl=S.files[f.id]||(v?{name:v,size:null}:null);
+  body=lbl(f,false)+`<label class="drop${fl?' has':''}${e?' err':''}"><input type="file" accept="image/*,.pdf" data-file="${f.id}" aria-labelledby="l-${f.id}" aria-describedby="h-${f.id}"><span class="th">${fl&&fl.url?`<img src="${fl.url}" alt="">`:ic(fl?'check':'upload')}</span><span class="tx"><b>${fl?esc(fl.name):'Upload a photo'}</b><span>${fl?(fl.size?`${(fl.size/1024).toFixed(0)} KB · `:'')+'Tap to replace':'Tap to choose a file'}</span></span>${fl?`<button type="button" class="icb" data-unfile="${f.id}" aria-label="Remove file">${ic('x')}</button>`:''}</label>`+helpEl(f,e)}
+ else if(t==='otp'){
+  const code=(v||'').padEnd(6,' ').split(''),ok=(v||'').length===6;
+  body=`<span class="lbl" id="l-${f.id}">${esc(f.label)} to +94 ${esc(S.data.mobile||'')}</span><div class="otp${e?' err':''}${ok?' ok':''}" role="group" aria-labelledby="l-${f.id}">${code.map((c,i)=>`<input inputmode="numeric" maxlength="1" data-otp="${i}" value="${c.trim()}" aria-label="Digit ${i+1}" ${i===0?'autocomplete="one-time-code"':''}>`).join('')}</div>`+
+  (ok?`<p class="help ok" id="h-${f.id}">${ic('shield',16)} Mobile number verified</p>`:helpEl(f,e))+(ok?'':`<button type="button" class="link" data-resend style="align-self:flex-start">Resend code</button>`)}
+ return `<div class="fld" data-f="${f.id}"${hid}>${body}</div>`}
+const fillStyle=(f,r)=>`left:${(r[0]-f.min)/(f.max-f.min)*100}%;right:${100-(r[1]-f.min)/(f.max-f.min)*100}%`;
+const refresh=id=>{const el=document.querySelector(`[data-f="${id}"]`);if(el)el.outerHTML=fieldHTML(FIELDS[id])};
+const applyShow=()=>{for(const id in FIELDS){const f=FIELDS[id];if(!f.show)continue;const el=document.querySelector(`[data-f="${id}"]`);if(el)el.hidden=!visible(f)}};
+const setVal=(id,val,re=true)=>{S.data[id]=val;if(S.errs[id]){S.errs[id]=check(FIELDS[id]);}if(re)refresh(id);applyShow();updSegs();markSaving()};
+
+/* ---------- screens ---------- */
+const app=$('#app');
+function render(){closeSheet(true);const v=S.view;
+ app.innerHTML=v==='signin'?signinHTML():v==='welcome'?welcomeHTML():v==='wizard'?wizardHTML():v==='review'?reviewHTML():doneHTML();
+ persist();const sc=app.querySelector('.scroll');if(sc)sc.scrollTop=0;}
+function signinHTML(){const e=S.loginErr;
+ return `<div class="scr"><div class="scroll"><div class="pad"><div class="brand" style="margin-top:8px"><span class="logo">${ic('user',20)}</span>ProfileFlow</div>
+ <h2 class="t">Welcome back</h2><p class="lead">Sign in to continue setting up your profile.</p>
+ <form class="form" id="loginForm" novalidate style="margin-top:32px">
+ ${e==='cred'?`<div class="note e" role="alert">${ic('alert')}<div><b>Email or password is incorrect</b><span>Check your details and try again, or reset your password.</span></div></div>`:''}
+ <div class="fld"><label class="lbl" for="lgEmail">Email</label><div class="box${e==='email'?' err':''}"><input id="lgEmail" type="email" inputmode="email" autocomplete="email" value="${esc(S.loginEmail)}" placeholder="name@example.com"></div><p class="help e" id="lgEmailH">${e==='email'?ic('alert',16)+'Enter an email like name@example.com':''}</p></div>
+ <div class="fld"><label class="lbl" for="lgPw">Password</label><div class="box${e==='pw'||e==='cred'?' err':''}"><input id="lgPw" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="eye" id="pwEye" aria-label="Show password">${ic('eye')}</button></div><p class="help e">${e==='pw'?ic('alert',16)+'Password must be at least 6 characters':e==='cred'?'Passwords are case-sensitive':''}</p></div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><label class="cb" style="padding:0;align-items:center"><input type="checkbox" checked><span class="bx">${ic('check',16)}</span><span>Remember me</span></label><button type="button" class="link" id="forgot">Forgot password?</button></div>
+ <button class="btn pri" type="submit">Sign in</button></form></div></div>
+ <div style="text-align:center;padding:12px 24px 4px;font-size:15px;color:var(--ink2)">New to ProfileFlow? <button type="button" class="link" id="signup" style="font-size:15px">Create account</button></div><div class="hi"></div></div>`}
+function welcomeHTML(){const doneN=STEPS.filter((_,i)=>S.visited.includes(i)&&!stepIssues(i).length).length,started=S.visited.length>0;
+ const first=(S.data.fullName||'there').split(' ')[0];
+ const rows=STEPS.map((s,i)=>{const st=status(i),iss=stepIssues(i).length;
+  return `<button type="button" class="row" data-go="${i}"><span class="n ${st}">${st==='d'?ic('check',16):st==='a'?ic('alert',16):i+1}</span><span class="tx"><b>${esc(s.title)}</b>${st==='d'?'<span class="d">Completed</span>':st==='a'?`<span class="a">${iss} ${iss>1?'fields need':'field needs'} attention</span>`:''}</span>${ic('chevR')}</button>`}).join('');
+ const hero=S.submitted?`<div class="badge" style="background:var(--ok)">${ic('shield',26)}</div><h1 class="wh1">Your profile is complete</h1><p class="lead">You can update any section at any time.</p>`:
+  started?`<div class="badge">${ic('spark',26)}</div><h1 class="wh1">Welcome back, ${esc(first)}</h1><p class="lead">Pick up where you left off. Everything you entered is saved.</p><div class="prog"><div style="display:flex;justify-content:space-between;font-size:14px"><b style="font-weight:600">${doneN} of 8 steps done</b><span style="color:var(--ink2)">${Math.round(doneN/8*100)}%</span></div><div class="bar"><i style="width:${doneN/8*100}%"></i></div><span style="font-size:13px;color:var(--ink2)">Next: ${esc(STEPS[S.step].title)}</span></div>`:
+  `<div class="badge">${ic('spark',26)}</div><h1 class="wh1">Let’s set up your profile, ${esc(first)}</h1><p class="lead">Unlock every feature on the platform. Stop anytime. We save as you go.</p><div class="meta"><span>${ic('list',16)}8 steps</span><span>${ic('clock',16)}About 10 min</span><span>${ic('cloud',16)}Auto-saved</span></div>`;
+ return `<div class="scr cv"><div class="top"><div class="brand" style="font-size:17px"><span class="logo" style="width:30px;height:30px;border-radius:9px">${ic('user',18)}</span>ProfileFlow</div><button type="button" class="av" id="avatar" aria-label="Account menu">${esc((S.data.fullName||'P C').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase())}</button></div>
+ <div class="scroll"><div style="padding:8px 24px 24px">${hero}<div class="slist">${rows}</div></div></div>
+ <div class="wfoot"><button type="button" class="btn pri" id="startBtn">${S.submitted?'Review my profile':started?'Continue setup':'Start setup'}${ic('chevR')}</button><button type="button" class="btn gh" id="laterBtn">${S.submitted||started?'Sign out':'I’ll do this later'}</button><div class="hi"></div></div></div>`}
+function segsHTML(){return STEPS.map((_,i)=>`<i class="${status(i)}"></i>`).join('')}
+const updSegs=()=>{const el=$('#segs');if(el)el.innerHTML=segsHTML()};
+function wizardHTML(){const st=STEPS[S.step],last=S.step===7;
+ return `<div class="scr cv"><div class="whd"><div class="r"><button type="button" class="icb" id="wBack" aria-label="${S.step?'Previous step':'Back to home'}">${ic('chevL',24)}</button><div class="tt"><small>Step ${S.step+1} of 8</small><b>${esc(st.title)}</b></div><button type="button" class="icb" id="wSteps" aria-label="All steps">${ic('list',24)}</button><button type="button" class="icb" id="wExit" aria-label="Save and exit">${ic('x',24)}</button></div><div class="segs" id="segs" aria-hidden="true">${segsHTML()}</div></div>
+ <div class="scroll" id="wScroll"><div class="wc">${st.intro?`<p class="intro">${esc(st.intro)}</p>`:''}${st.note?`<div class="note">${ic(st.note[0])}<div><b>${esc(st.note[1])}</b><span>${esc(st.note[2])}</span></div></div>`:''}
+ ${st.sections.map(sec=>`<section class="card"><h3>${esc(sec.title)}</h3>${sec.sub?`<p>${esc(sec.sub)}</p>`:''}${sec.fields.map(fieldHTML).join('')}</section>`).join('')}</div></div>
+ <div class="wft"><div class="saved" id="saved">${ic('cloud',16)} All changes saved</div><div class="acts">${S.step?`<button type="button" class="btn sec" id="wPrev">Back</button>`:''}<button type="button" class="btn pri" id="wNext">${last?'Review profile':'Continue'}${ic('chevR')}</button></div><div class="hi"></div></div></div>`}
+const val=(f)=>{const v=S.data[f.id];if(empty(v))return null;if(f.type==='date')return fmtDate(v);if(f.type==='range')return`${money(v[0])} – ${money(v[1])}`;if(f.type==='switch'||f.type==='check')return'Yes';if(f.type==='otp')return'Verified';if(f.type==='tel')return'+94 '+v;if(Array.isArray(v))return v.join(', ');return v};
+function reviewHTML(){const bad=STEPS.map((_,i)=>stepIssues(i).length).filter(Boolean).length;
+ const cards=STEPS.map((s,i)=>{const iss=stepIssues(i).length,items=[];s.sections.forEach(sec=>sec.fields.forEach(f=>{if(visible(f)&&f.type!=='check'){const x=val(f);if(x)items.push([f.label,x])}}));
+  return `<div class="rv"><div class="h"><span class="row" style="padding:0;min-height:0;width:auto"><span class="n ${iss?'a':'d'}">${iss?ic('alert',16):ic('check',16)}</span></span><b>${esc(s.title)}</b><button type="button" class="link" data-edit="${i}">Edit</button></div>${iss?`<p class="miss">${iss} ${iss>1?'fields need':'field needs'} attention</p>`:''}${items.length?`<dl>${items.slice(0,5).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}${items.length>5?`<p style="margin:8px 0 0;font-size:13px;color:var(--ink3)">+ ${items.length-5} more</p>`:''}</div>`}).join('');
+ return `<div class="scr cv"><div class="whd"><div class="r"><button type="button" class="icb" id="rBack" aria-label="Back to step 8">${ic('chevL',24)}</button><div class="tt"><small>All steps</small><b>Review your profile</b></div></div></div>
+ <div class="scroll"><div class="wc">${bad?`<div class="note w">${ic('alert')}<div><b>${bad} ${bad>1?'steps need':'step needs'} attention</b><span>Fix the highlighted steps, then submit.</span></div></div>`:`<div class="note" style="background:var(--okb);color:var(--ok)">${ic('shield')}<div><b style="color:var(--ok)">Everything looks good</b><span>Check your details once more, then submit.</span></div></div>`}${cards}</div></div>
+ <div class="wft"><div class="acts"><button type="button" class="btn pri" id="submitBtn">${bad?'Fix remaining steps':'Submit profile'}</button></div><div class="hi"></div></div></div>`}
+function doneHTML(){return `<div class="scr"><div class="done"><div class="ring">${ic('check',48)}</div><h1 class="wh1" style="font-size:28px">Profile submitted</h1><p class="lead" style="max-width:300px">Thanks, ${esc((S.data.fullName||'').split(' ')[0])}. We’ll let you know when your NIC has been checked. You can edit your answers at any time.</p></div><div class="wfoot" style="border:0"><button type="button" class="btn pri" id="homeBtn">Go to home</button><div class="hi"></div></div></div>`}
+
+/* ---------- sheets ---------- */
+const root=$('#sheetRoot');let lastFocus=null,sheetCtx=null;
+function openSheet(title,body,ctx){lastFocus=document.activeElement;$('#toast').classList.remove('on');sheetCtx=ctx||{};
+ root.innerHTML=`<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><div class="shd"><h4 id="shT">${esc(title)}</h4><button type="button" class="icb" data-close aria-label="Close">${ic('x',22)}</button></div><div class="sbd${ctx&&ctx.p?' p':''}" id="shB">${body}</div></div>`;
+ requestAnimationFrame(()=>{root.classList.add('open');const f=root.querySelector('.sbd [aria-selected=true]')||root.querySelector('.sbd input,.sbd button');if(f){f.focus({preventScroll:true});if(f.scrollIntoView)f.scrollIntoView({block:'nearest'})}})}
+function closeSheet(now){if(!root.innerHTML)return;root.classList.remove('open');sheetCtx=null;if(now){root.innerHTML='';return}setTimeout(()=>{if(!root.classList.contains('open'))root.innerHTML=''},280);if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+const optList=(f,q='')=>{const v=S.data[f.id],l=f.opts.filter(o=>o.toLowerCase().includes(q.toLowerCase()));return l.length?l.map(o=>`<button type="button" class="opt" role="option" data-pick="${f.id}" data-val="${esc(o)}" aria-selected="${v===o}">${esc(o)}${v===o?ic('check'):''}</button>`).join(''):`<p style="padding:12px">No matches for “${esc(q)}”</p>`};
+function openSelect(f){openSheet(f.label,(f.search?`<div class="box srch">${ic('search')}<input id="shSearch" data-search="${f.id}" type="search" placeholder="Search" aria-label="Search ${esc(f.label)}"></div>`:'')+`<div role="listbox" id="optBox" aria-label="${esc(f.label)}">${optList(f)}</div>`,{f})}
+function bounds(f){const r=x=>x==='today'?todayISO():x;return{min:r(f.min||'1900-01-01'),max:r(f.max||'2100-12-31')}}
+function calHTML(c){const f=c.f,{min,max}=bounds(f),v=S.data[f.id],t=todayISO();
+ if(c.mode==='y'){const y0=+min.slice(0,4),y1=+max.slice(0,4),ys=[];for(let y=y1;y>=y0;y--)ys.push(y);
+  return `<div class="cal"><div class="nav"><button type="button" class="mt" data-cal="days">${c.y} ${ic('chevD',18)}</button></div><div class="yrs" role="listbox" aria-label="Year">${ys.map(y=>`<button type="button" data-year="${y}" aria-selected="${y===c.y}">${y}</button>`).join('')}</div></div>`}
+ const first=new Date(c.y,c.m-1,1).getDay(),n=new Date(c.y,c.m,0).getDate();let cells='';
+ for(let i=0;i<first;i++)cells+='<span></span>';
+ for(let d=1;d<=n;d++){const k=iso(c.y,c.m,d);cells+=`<button type="button" data-day="${k}" aria-selected="${k===v}" class="${k===t?'td':''}" ${k<min||k>max?'disabled':''} aria-label="${d} ${MONTHS[c.m-1]} ${c.y}">${d}</button>`}
+ const pm=iso(c.m===1?c.y-1:c.y,c.m===1?12:c.m-1,28)>=min.slice(0,8)+'01',nm=iso(c.m===12?c.y+1:c.y,c.m===12?1:c.m+1,1)<=max;
+ return `<div class="cal"><div class="nav"><button type="button" class="icb" data-cal="prev" aria-label="Previous month" ${pm?'':'disabled'}>${ic('chevL')}</button><button type="button" class="mt" data-cal="years" aria-label="Choose year">${MONTHS[c.m-1]} ${c.y} ${ic('chevD',18)}</button><button type="button" class="icb" data-cal="next" aria-label="Next month" ${nm?'':'disabled'}>${ic('chevR')}</button></div><div class="dow">${['S','M','T','W','T','F','S'].map(d=>`<span>${d}</span>`).join('')}</div><div class="days">${cells}</div></div>`+
+ `<div class="sacts" style="margin-top:12px">${v?`<button type="button" class="btn gh" data-cal="clear">Clear date</button>`:''}</div>`}
+function openDate(f){const v=S.data[f.id],{min,max}=bounds(f);let base=v||(f.id==='dob'?'1990-01-01':(todayISO()>max?max:todayISO()<min?min:todayISO()));
+ const c={f,y:+base.slice(0,4),m:+base.slice(5,7),mode:'d'};openSheet(f.label,calHTML(c),{f,cal:c})}
+const redrawCal=()=>{const b=$('#shB');if(b&&sheetCtx&&sheetCtx.cal){b.innerHTML=calHTML(sheetCtx.cal);const s=b.querySelector('.yrs [aria-selected=true]');if(s)s.scrollIntoView({block:'center'})}};
+function openSteps(){openSheet('All steps',`<div>${STEPS.map((s,i)=>{const st=status(i),iss=stepIssues(i).length;return `<button type="button" class="row${st==='c'?' cur':''}" data-go="${i}"><span class="n ${st}">${st==='d'?ic('check',16):st==='a'?ic('alert',16):i+1}</span><span class="tx"><b>${esc(s.title)}</b><span class="${st}">${st==='d'?'Completed':st==='a'?`${iss} ${iss>1?'fields need':'field needs'} attention`:st==='c'?'You are here':'Not started'}</span></span>${ic('chevR')}</button>`}).join('')}</div>`)}
+function openExit(){const n=stepIssues(S.step).length;openSheet('Leave setup for now?',`<p>${n?`${n} ${n>1?'fields':'field'} on this step still ${n>1?'need':'needs'} attention. `:''}Everything you’ve entered is saved, so you can continue later from step ${S.step+1}.</p><div class="sacts"><button type="button" class="btn pri" data-close>Keep going</button><button type="button" class="btn sec" id="exitNow">Save &amp; exit</button></div>`,{p:1})}
+function openMenu(){openSheet(S.data.fullName||'Account',`<p>${esc(S.data.email||'')}</p><div class="sacts"><button type="button" class="btn sec" id="signOut">${ic('logout')} Sign out</button><button type="button" class="btn gh" id="resetIn">${ic('refresh')} Reset prototype data</button></div>`,{p:1})}
+function openForgot(){openSheet('Reset your password',`<p>We’ll email you a link to choose a new password.</p><form class="form" id="fgForm" novalidate><div class="fld"><label class="lbl" for="fgEmail">Email</label><div class="box"><input id="fgEmail" type="email" inputmode="email" value="${esc($('#lgEmail')?.value||'')}"></div><p class="help e" id="fgH"></p></div><button class="btn pri" type="submit">Send reset link</button></form>`,{p:1})}
+
+/* ---------- toast ---------- */
+let tT;const toast=(m,i='check')=>{const t=$('#toast');t.innerHTML=ic(i,18)+`<span>${esc(m)}</span>`;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)};
+
+/* ---------- navigation ---------- */
+const go=(view,step)=>{S.view=view;if(step!=null)S.step=step;S.errs={};render()};
+function goStep(i){if(S.view==='wizard'&&!S.visited.includes(S.step))S.visited.push(S.step);S.errs={};S.view='wizard';S.step=i;render();
+ if(S.visited.includes(i)){const iss=stepIssues(i);if(iss.length){iss.forEach(([id,e])=>S.errs[id]=e);iss.forEach(([id])=>refresh(id))}}}
+function next(){const iss=stepIssues(S.step);if(!S.visited.includes(S.step))S.visited.push(S.step);
+ if(iss.length){S.errs={};iss.forEach(([id,e])=>{S.errs[id]=e;refresh(id)});updSegs();persist();
+  const el=document.querySelector(`[data-f="${iss[0][0]}"]`);if(el){el.scrollIntoView({block:'center'});const inp=el.querySelector('input:not([type=range]),button');if(inp)setTimeout(()=>inp.focus({preventScroll:true}),300)}
+  toast(`${iss.length} ${iss.length>1?'fields need':'field needs'} your attention`,'alert');return}
+ if(S.step===7){go('review');return}goStep(S.step+1)}
+function nicChanged(v){const p=parseNIC(v);const h=$('#h-nic');if(!p){if(h&&!S.errs.nic)h.textContent=FIELDS.nic.help;return}
+ const d=iso(p.y,p.m,p.d);S.data.dob=d;S.data.gender=p.g;S.errs.dob='';S.errs.gender='';refresh('dob');refresh('gender');
+ if(h){h.className='help ok';h.innerHTML=`${ic('check',16)} Born ${fmtDate(d)} · ${p.g}. We’ve filled these in for you.`}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
+ if(d.close!==undefined){closeSheet();return}
+ if(t.id==='resetAll'||t.id==='resetIn'){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();render();toast('Prototype reset','refresh');return}
+ if(t.id==='pwEye'){const p=$('#lgPw'),sh=p.type==='password';p.type=sh?'text':'password';t.innerHTML=ic(sh?'eyeOff':'eye');t.setAttribute('aria-label',sh?'Hide password':'Show password');return}
+ if(t.id==='forgot'){openForgot();return}
+ if(t.id==='signup'){toast('Sign-up isn’t part of this prototype','alert');return}
+ if(t.id==='avatar'){openMenu();return}
+ if(t.id==='signOut'||(t.id==='laterBtn'&&(S.submitted||S.visited.length))){S.loginErr=null;go('signin');return}
+ if(t.id==='laterBtn'){toast('No problem. We’ll remind you later.','clock');return}
+ if(t.id==='startBtn'){if(S.submitted){go('review');return}goStep(S.step);return}
+ if(t.id==='wBack'){if(S.step===0){if(!S.visited.includes(0))S.visited.push(0);go('welcome')}else goStep(S.step-1);return}
+ if(t.id==='wPrev'){goStep(S.step-1);return}
+ if(t.id==='wNext'){next();return}
+ if(t.id==='wSteps'){openSteps();return}
+ if(t.id==='wExit'){openExit();return}
+ if(t.id==='exitNow'){if(!S.visited.includes(S.step))S.visited.push(S.step);go('welcome');toast('Progress saved');return}
+ if(t.id==='rBack'){goStep(7);return}
+ if(t.id==='submitBtn'){const i=STEPS.findIndex((_,k)=>stepIssues(k).length);if(i>=0){goStep(i);return}S.submitted=true;go('done');return}
+ if(t.id==='homeBtn'){go('welcome');return}
+ if(d.go!=null){closeSheet(true);goStep(+d.go);return}
+ if(d.edit!=null){goStep(+d.edit);return}
+ if(d.open){const f=FIELDS[d.id];d.open==='select'?openSelect(f):openDate(f);return}
+ if(d.pick){setVal(d.pick,d.val);closeSheet();return}
+ if(d.cal&&sheetCtx&&sheetCtx.cal){const c=sheetCtx.cal;
+  if(d.cal==='prev'){c.m--;if(c.m<1){c.m=12;c.y--}}else if(d.cal==='next'){c.m++;if(c.m>12){c.m=1;c.y++}}else if(d.cal==='years')c.mode='y';else if(d.cal==='days')c.mode='d';else if(d.cal==='clear'){setVal(c.f.id,'');closeSheet();return}
+  redrawCal();return}
+ if(d.year&&sheetCtx&&sheetCtx.cal){const c=sheetCtx.cal;c.y=+d.year;c.mode='d';redrawCal();return}
+ if(d.day){setVal(sheetCtx.f.id,d.day);closeSheet();if(sheetCtx==null&&d.day){} return}
+ if(d.chip){const f=FIELDS[d.chip];if(f.type==='multi'){const a=[...(S.data[f.id]||[])],k=a.indexOf(d.val);k>=0?a.splice(k,1):a.push(d.val);setVal(f.id,a)}else setVal(f.id,S.data[f.id]===d.val&&!f.req?'':d.val);
+  const nb=document.querySelector(`[data-chip="${d.chip}"][data-val="${CSS.escape(d.val)}"]`);if(nb)nb.focus({preventScroll:true});return}
+ if(d.sw){setVal(d.sw,!S.data[d.sw]);const nb=document.querySelector(`[data-sw="${d.sw}"]`);if(nb)nb.focus({preventScroll:true});return}
+ if(d.sug){const a=[...(S.data[d.sug]||[]),d.val];setVal(d.sug,a);return}
+ if(d.untag){const a=[...(S.data[d.untag]||[])];a.splice(+d.i,1);setVal(d.untag,a);return}
+ if(d.unfile){e.preventDefault();delete S.files[d.unfile];setVal(d.unfile,'');return}
+ if(d.resend!==undefined){toast('New code sent to +94 '+(S.data.mobile||''),'sms');return}
+});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='loginForm'){const em=$('#lgEmail').value.trim(),pw=$('#lgPw').value;S.loginEmail=em;
+  S.loginErr=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)?'email':pw.toLowerCase()==='wrong'?'cred':pw.length<6?'pw':null;
+  if(S.loginErr){render();const f=S.loginErr==='email'?$('#lgEmail'):$('#lgPw');if(f)f.focus();return}
+  if(!S.data.email)S.data.email=em;go('welcome');toast('Signed in')}
+ if(e.target.id==='fgForm'){const em=$('#fgEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('#fgH').innerHTML=ic('alert',16)+'Enter an email like name@example.com';return}closeSheet();toast('Reset link sent to '+em,'mail')}
+});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.search){const b=$('#optBox');if(b)b.innerHTML=optList(FIELDS[d.search],t.value);return}
+ if(d.id){const f=FIELDS[d.id];let v=t.value;
+  if(f.type==='tel'){const dg=v.replace(/\D/g,'').slice(0,9);v=[dg.slice(0,2),dg.slice(2,5),dg.slice(5)].filter(Boolean).join(' ');t.value=v}
+  if(f.num){v=v.replace(/\D/g,'');t.value=v}
+  if(f.type==='nic'||f.up){v=v.toUpperCase().replace(/\s/g,'');t.value=v}
+  S.data[f.id]=v;
+  if(f.type==='textarea'){const c=$('#c-'+f.id);if(c)c.textContent=`${v.length} / ${f.max}`}
+  if(f.type==='nic')nicChanged(v);
+  if(S.errs[f.id]){const er=check(f);S.errs[f.id]=er;const h=$('#h-'+f.id),bx=t.closest('.box');if(h){h.className='help'+(er?' e':'');h.innerHTML=er?ic('alert',16)+esc(er):esc(f.help||'')}if(bx)bx.classList.toggle('err',!!er)}
+  applyShow();updSegs();markSaving();return}
+ if(d.r){const f=FIELDS[d.r],r=[...(S.data[f.id]||[f.min,f.max])],k=+d.k;let x=+t.value;
+  if(k===0)x=Math.min(x,r[1]-f.step);else x=Math.max(x,r[0]+f.step);t.value=x;r[k]=x;S.data[f.id]=r;
+  $('#rv-'+f.id).textContent=`${money(r[0])} – ${money(r[1])}`;$('#rf-'+f.id).setAttribute('style',fillStyle(f,r));markSaving();return}
+ if(d.otp!=null){const box=t.closest('.otp'),ins=[...box.querySelectorAll('input')];let c=t.value.replace(/\D/g,'');
+  if(c.length>1){c.split('').slice(0,6-+d.otp).forEach((ch,j)=>{ins[+d.otp+j].value=ch})}else t.value=c;
+  const code=ins.map(x=>x.value).join('');S.data.otp=code;
+  if(c&&+d.otp<5&&code.length<6)ins[Math.min(5,+d.otp+Math.max(1,c.length))].focus();
+  if(code.length===6){S.errs.otp='';refresh('otp');toast('Mobile number verified','shield');updSegs()}markSaving();return}
+});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.cb){setVal(d.cb,t.checked,false);if(S.errs[d.cb]!==undefined)refresh(d.cb);return}
+ if(d.file){const file=t.files&&t.files[0];if(!file)return;if(file.size>5*1024*1024){S.errs[d.file]='File is larger than 5 MB. Choose a smaller photo.';refresh(d.file);return}
+  S.files[d.file]={name:file.name,size:file.size,url:file.type.startsWith('image/')?URL.createObjectURL(file):null};S.errs[d.file]='';setVal(d.file,file.name);return}
+});
+document.addEventListener('focusout',e=>{const t=e.target,d=t.dataset;if(!d.id)return;const f=FIELDS[d.id];if(!f||empty(S.data[f.id]))return;const er=check(f);if(er&&!S.errs[f.id]){S.errs[f.id]=er;const h=$('#h-'+f.id),bx=t.closest('.box');if(h){h.className='help e';h.innerHTML=ic('alert',16)+esc(er)}if(bx)bx.classList.add('err')}});
+document.addEventListener('keydown',e=>{const t=e.target,d=t.dataset;
+ if(e.key==='Escape'&&root.innerHTML){closeSheet();return}
+ if(d.tag&&(e.key==='Enter'||e.key===',')){e.preventDefault();const v=t.value.trim().replace(/,$/,'');if(!v)return;const a=S.data[d.tag]||[];if(!a.some(x=>x.toLowerCase()===v.toLowerCase()))setVal(d.tag,[...a,v]);else t.value='';const ni=$('#i-'+d.tag);if(ni)ni.focus();return}
+ if(d.otp!=null&&e.key==='Backspace'&&!t.value&&+d.otp>0){const ins=t.closest('.otp').querySelectorAll('input');ins[+d.otp-1].focus()}
+ if(e.key==='Enter'&&d.id&&t.tagName==='INPUT'&&S.view==='wizard'){e.preventDefault();const all=[...app.querySelectorAll('.fld:not([hidden]) input[data-id]')];const i=all.indexOf(t);if(i>=0&&all[i+1])all[i+1].focus();else t.blur()}
+});
+render();
+}
+</script>
+</body>
+</html>

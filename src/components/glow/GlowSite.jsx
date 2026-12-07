@@ -13,10 +13,9 @@ import {
   devSkills,
   creativeSkills,
   aiCards,
-  featuredWork,
   process,
 } from '@/data/site'
-import { portfolioSet } from '@/data/portfolio'
+import WorkSection from './WorkSection'
 
 const linkedIn = socials.find((s) => s.label === 'LinkedIn')
 
@@ -44,35 +43,6 @@ function AiIcon({ name }) {
     </svg>
   )
 }
-
-function WorkArt({ kind }) {
-  if (kind === 'hadamithuru')
-    return (
-      <div className="work-art work-art--pink" aria-hidden="true">
-        <div className="work-art__browser">
-          <div className="work-art__bar" />
-          <div className="work-art__tile" style={{ background: '#FBCFE8' }} />
-          <div className="work-art__tile" style={{ background: '#F9A8D4' }} />
-          <div className="work-art__tile" style={{ background: '#FBCFE8' }} />
-        </div>
-      </div>
-    )
-  return (
-    <div className="work-art work-art--cyan" aria-hidden="true">
-      <div className="work-art__phone" style={{ height: 250 }}>
-        <div className="work-art__avatar" />
-        <div className="work-art__line" style={{ width: '70%' }} />
-        <div className="work-art__block" style={{ height: 70, background: '#E0E7FF' }} />
-      </div>
-      <div className="work-art__phone" style={{ height: 210 }}>
-        <div className="work-art__block" style={{ height: 60, background: '#A5B4FC' }} />
-        <div className="work-art__line" style={{ width: '80%' }} />
-      </div>
-    </div>
-  )
-}
-
-/* ---------- sections ---------- */
 
 function Header() {
   return (
@@ -190,74 +160,6 @@ function AiSection() {
   )
 }
 
-function Work() {
-  const [showAll, setShowAll] = useState(false)
-  return (
-    <section id="work" className="g-section">
-      <div className="work-head">
-        <div>
-          <p className="kicker kicker--left">Selected work</p>
-          <h2 className="h2g">Designed and built.</h2>
-        </div>
-        <button
-          type="button"
-          className="btn btn--md glass"
-          aria-expanded={showAll}
-          aria-controls="all-projects"
-          onClick={() => setShowAll((v) => !v)}
-        >
-          {showAll ? 'Show less ↑' : 'All projects →'}
-        </button>
-      </div>
-
-      <div className="two">
-        {featuredWork.map((w) => {
-          const Tag = w.href ? 'a' : 'div'
-          return (
-            <Tag key={w.key} className="glass card work-card" {...(w.href ? { href: w.href, target: '_blank', rel: 'noopener noreferrer' } : {})}>
-              <WorkArt kind={w.key} />
-              <div>
-                <h3 className="work-title">{w.title}</h3>
-                <p className="muted work-text">{w.text}</p>
-              </div>
-              <p className="work-tags">
-                {w.tags.map((t, i) => (
-                  <span key={t}>
-                    {i > 0 && <span aria-hidden="true">· </span>}
-                    {t}
-                  </span>
-                ))}
-              </p>
-            </Tag>
-          )
-        })}
-      </div>
-
-      {showAll && (
-        <div id="all-projects" className="all-projects">
-          {portfolioSet.map((p) => {
-            const Tag = p.referenceLink ? 'a' : 'div'
-            return (
-              <Tag
-                key={p.name}
-                className="glass card project-card"
-                {...(p.referenceLink ? { href: p.referenceLink, target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.cover} alt="" loading="lazy" width={585} height={352} />
-                <div className="project-body">
-                  <h3>{p.title}</h3>
-                  <p className="muted">{p.subTitle}</p>
-                </div>
-              </Tag>
-            )
-          })}
-        </div>
-      )}
-    </section>
-  )
-}
-
 function Process() {
   return (
     <section id="process" className="g-section">
@@ -319,7 +221,7 @@ export default function GlowSite() {
         <Intro />
         <Skills />
         <AiSection />
-        <Work />
+        <WorkSection />
         <ExperienceStory />
         <Process />
         <Contact />

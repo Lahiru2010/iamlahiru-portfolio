@@ -40,23 +40,6 @@ export const aiCards = [
   },
 ]
 
-export const featuredWork = [
-  {
-    key: 'hadamithuru',
-    title: 'Hadamithuru',
-    text: 'Matrimony platform — product design and a Next.js + Supabase build.',
-    tags: ['Product design', 'Next.js', 'Supabase'],
-    href: null,
-  },
-  {
-    key: 'profileflow',
-    title: 'ProfileFlow',
-    text: 'Mobile UX redesign — from research to a working Figma prototype.',
-    tags: ['UX research', 'Figma', 'Prototype'],
-    href: null,
-  },
-]
-
 // tone: 'cyan' | 'violet' | 'white' — colour of the timeline dot and date
 export const experience = [
   { date: 'Dec 2021 – Present', role: 'Associate Lead UI/UX Engineer', org: 'Creative Software', tone: 'cyan' },

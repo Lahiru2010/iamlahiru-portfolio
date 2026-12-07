@@ -33,6 +33,9 @@ const serif = Instrument_Serif({
 })
 
 export const metadata = {
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'
+  ),
   title: 'Lahiru Chathuranga | UI/UX Engineer',
   description:
     'Lahiru Chathuranga — UI/UX engineer. Half developer, half designer: designs in Figma, builds in React, Next.js and Vue, and works side by side with AI to ship faster.',
