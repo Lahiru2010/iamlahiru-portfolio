@@ -73,7 +73,7 @@ export const levels = [
     line: 'First job, first interfaces. A sketchbook and a lot of curiosity.',
     unlocks: ['UI design', 'HTML & CSS', 'Photoshop'],
     say: "Hi! I'm Lahiru 👋",
-    head: { top: 0.272, x: 0.38 },
+    head: { top: 0.272, x: 0.34 },
     tone: 'v',
   },
   {
@@ -83,7 +83,7 @@ export const levels = [
     line: 'Three years deep in engineering — learning how real products get built.',
     unlocks: ['Java & Vaadin', 'Mobile apps', 'Product engineering'],
     say: "Hello, world!",
-    head: { top: 0.177, x: 0.55 },
+    head: { top: 0.177, x: 0.46 },
     tone: 'c',
   },
   {
@@ -93,7 +93,7 @@ export const levels = [
     line: 'Back to design — and now I could build what I drew.',
     unlocks: ['Angular', 'Booking-flow UX', 'Sass'],
     say: "Ready for take-off ✈",
-    head: { top: 0.09, x: 0.57 },
+    head: { top: 0.09, x: 0.45 },
     tone: 'v',
   },
   {
@@ -103,7 +103,7 @@ export const levels = [
     line: 'Somewhere here, design and code became one way of working.',
     unlocks: ['Vue.js', 'Figma', 'Design systems'],
     say: "Design + code = me",
-    head: { top: 0.049, x: 0.53 },
+    head: { top: 0.049, x: 0.48 },
     tone: 'm',
   },
   {
@@ -113,7 +113,7 @@ export const levels = [
     line: 'Helping whole teams design it — and ship it.',
     unlocks: ['Leading UI teams', 'React & Next.js', 'Design reviews'],
     say: "Let's ship it, team!",
-    head: { top: 0.027, x: 0.5 },
+    head: { top: 0.027, x: 0.52 },
     tone: 'm',
   },
   {
