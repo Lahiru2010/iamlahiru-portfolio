@@ -20,6 +20,8 @@ const ACT_MS = 4000
 // Where the body sits inside each image [left, right, image width] (images are 740px tall).
 // The lineup is spaced by the body, so a thrown plane or AI sparkles can spill outside it.
 const BOX = [[115, 312, 321], [26, 242, 297], [67, 340, 463], [38, 278, 301], [30, 299, 308], [120, 450, 572]]
+// Top of the head in each still, as a share of its height (for the nameplate).
+const HEAD = [0.274, 0.178, 0.091, 0.05, 0.03, 0.018]
 const boxVars = (i) => ({ '--cw': (BOX[i][1] - BOX[i][0]) / 740, '--cx': BOX[i][0] / 740 })
 
 const reduceMotion = () =>
@@ -213,6 +215,7 @@ export default function ExperienceLevels() {
 
   const lv = levels[active]
 
+
   return (
     <section ref={sectionRef} id="experience" className={`lv${pinned ? ' lv--pinned' : ''}`} aria-labelledby="lv-title">
       <div ref={trackRef} className="lv-track" style={{ '--lv-steps': levels.length }}>
@@ -234,56 +237,53 @@ export default function ExperienceLevels() {
           {/* ---------- pinned desktop scene ---------- */}
           {pinned && (
             <div className="lv-scene">
-              <div className="lv-hud">
-                <div className="lv-card glass" key={active}>
-                  <p className="lv-card__lvl">
-                    <span className={`lv-badge lv-badge--${lv.tone}`}>LV {active + 1}</span>
-                    {lv.date}
-                  </p>
-                  <h3 className="lv-card__role">{lv.role}</h3>
-                  <p className="lv-card__org">{lv.org}</p>
-                  <p className="lv-card__line">{lv.line}</p>
-                  <p className="lv-card__unl">Unlocked</p>
-                  <Chips items={lv.unlocks} tone={lv.tone} />
-                </div>
-
-                <div className="lv-xp" aria-hidden="true">
-                  <div className="lv-xp__top">
-                    <span>XP</span>
-                    <span>
-                      {CAREER_START} → {active === levels.length - 1 ? 'now' : lv.date.split('–').pop().trim()}
-                    </span>
-                  </div>
-                  <div className="lv-xp__bar">
-                    <span style={{ transform: `scaleX(${Math.max(0.04, progress)})` }} />
-                  </div>
-                  <p className="lv-xp__edu">Level 0 · {EDUCATION}</p>
+              <div className="lv-lineup">
+                <ol className="lv-row">
+                  {levels.map((l, i) => {
+                    const state = i < active ? 'past' : i === active ? 'now' : 'locked'
+                    return (
+                      <li key={l.date} className={`lv-char lv-char--${state}`} style={{ ...boxVars(i), '--head': HEAD[i] }}>
+                        {state === 'now' && (
+                          <div className="lv-plate" aria-live="polite">
+                            <div className="lv-plate__in glass">
+                              <span className={`lv-badge lv-badge--${l.tone}`}>LV {i + 1}</span>
+                              <span className="lv-plate__txt">
+                                <strong>{l.role}</strong>
+                                <span>
+                                  {l.org} · {l.date}
+                                </span>
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => goTo(i)}
+                          onMouseEnter={() => state === 'past' && play(i)}
+                          aria-label={`Level ${i + 1}: ${l.role}, ${l.org}, ${l.date}`}
+                          aria-current={state === 'now' ? 'step' : undefined}
+                        >
+                          <span className="lv-char__body" style={{ '--d': `${i * -0.6}s` }}>
+                            <Frames i={i} src={playing[i]} />
+                          </span>
+                          <span className="lv-char__tag">{state === 'locked' ? '?' : l.date.match(/\d{4}/)[0]}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ol>
+                <div className="lv-ground" aria-hidden="true">
+                  <span style={{ transform: `scaleX(${Math.max(0.04, progress)})` }} />
                 </div>
               </div>
 
-              <ol className="lv-row">
-                {levels.map((l, i) => {
-                  const state = i < active ? 'past' : i === active ? 'now' : 'locked'
-                  return (
-                    <li key={l.date} className={`lv-char lv-char--${state}`} style={boxVars(i)}>
-                      <button
-                        type="button"
-                        onClick={() => goTo(i)}
-                        onMouseEnter={() => state === 'past' && play(i)}
-                        aria-label={`Level ${i + 1}: ${l.role}, ${l.org}, ${l.date}`}
-                        aria-current={state === 'now' ? 'step' : undefined}
-                      >
-                        <span className="lv-char__body" style={{ '--d': `${i * -0.6}s` }}>
-                          <Frames i={i} src={playing[i]} />
-                        </span>
-                        <span className="lv-char__tag">{state === 'locked' ? '?' : l.date.match(/\d{4}/)[0]}</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ol>
-              <div className="lv-ground" aria-hidden="true">
-                <span style={{ transform: `scaleX(${Math.max(0.04, progress)})` }} />
+              <div className="lv-info" key={active}>
+                <p className="lv-info__line">“{lv.line}”</p>
+                <Chips items={lv.unlocks} tone={lv.tone} />
+                <p className="lv-info__xp">
+                  XP {CAREER_START} → {active === levels.length - 1 ? 'now' : lv.date.split('–').pop().trim()}
+                  <span> · Level 0 · {EDUCATION}</span>
+                </p>
               </div>
             </div>
           )}
