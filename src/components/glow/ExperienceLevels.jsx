@@ -139,8 +139,19 @@ export default function ExperienceLevels() {
                         aria-label={`Level ${i + 1}: ${l.role}, ${l.org}, ${l.date}`}
                         aria-current={state === 'now' ? 'step' : undefined}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={imgOf(i)} alt="" draggable="false" />
+                        <span className="lv-char__body" style={{ '--d': `${i * -0.6}s` }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={imgOf(i)} alt="" draggable="false" />
+                          {state !== 'locked' && (
+                            <span
+                              className="lv-say"
+                              aria-hidden="true"
+                              style={{ bottom: `calc(${(1 - l.head.top) * 100}% + 20px)`, left: `${l.head.x * 100}%` }}
+                            >
+                              {l.say}
+                            </span>
+                          )}
+                        </span>
                         <span className="lv-char__tag">{state === 'locked' ? '?' : l.date.match(/\d{4}/)[0]}</span>
                       </button>
                     </li>
@@ -160,8 +171,10 @@ export default function ExperienceLevels() {
         <ol className="lv-list">
           {levels.map((l, i) => (
             <li key={l.date} className="lv-item glass">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imgOf(i)} alt={`Lahiru as ${l.role}`} loading="lazy" />
+              <span className="lv-item__pic" style={{ '--d': `${i * -0.6}s` }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imgOf(i)} alt={`Lahiru as ${l.role}`} loading="lazy" />
+              </span>
               <div>
                 <p className="lv-card__lvl">
                   <span className={`lv-badge lv-badge--${l.tone}`}>LV {i + 1}</span>
