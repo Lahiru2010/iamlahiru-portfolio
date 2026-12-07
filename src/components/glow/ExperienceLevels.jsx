@@ -9,65 +9,90 @@ import { levels, EDUCATION, CAREER_START } from '@/data/site'
 // Phones and reduced-motion get a simple stacked list instead.
 
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty']
-const imgOf = (i, f = 'base') => `/images/journey/level/stage-${i + 1}${f === 'base' ? '' : `-${f}`}.webp`
-const FRAMES = ['base', 'a1', 'a', 'b1', 'b']
+const imgOf = (i) => `/images/journey/level/stage-${i + 1}.webp`
+const actOf = (i) => `/images/journey/level/stage-${i + 1}-act.webp`
 
-// Each character's little action, as [frame, ms] steps:
-// base = standing · a1 = moving · a = start of the action · b1 = on the way · b = the peak.
-const IN = [['a1', 110], ['a', 120]]
-const OUT = [['a', 110], ['a1', 110], ['base', 0]]
-const ACTS = [
-  // waves hi: left · up · right, three times
-  [...IN, ['b1', 120], ['b', 170], ['b1', 120], ['a', 170], ['b1', 120], ['b', 170], ['b1', 120], ['a', 170], ['b1', 120], ['b', 220], ['b1', 120], ...OUT],
-  // puts the headphones on and enjoys the music
-  [...IN, ['b1', 140], ['b', 1700], ['b1', 130], ...OUT],
-  // throws the paper plane
-  [...IN, ['b1', 110], ['b', 1300], ['a1', 160], ['base', 0]],
-  // takes a pen and draws on the tablet
-  [...IN, ['b1', 260], ['b', 1600], ['b1', 130], ...OUT],
-  // thumbs up
-  [...IN, ['b1', 130], ['b', 1500], ['b1', 120], ...OUT],
-  // taps — the AI sparkle bursts
-  [...IN, ['b1', 180], ['b', 1500], ['b1', 160], ...OUT],
-]
+// Each character has a short animated clip (made from an AI video, background removed):
+// 80 frames at 20 fps, starting and ending in the standing pose. It plays once, then the
+// still image takes over again. kid waves · headphones · paper plane · drawing · thumbs up · AI tap
+const ACT_MS = 4000
 
-// Plays a character's action by stepping through its frames.
+// Where the body sits inside each image [left, right, image width] (images are 740px tall).
+// The lineup is spaced by the body, so a thrown plane or AI sparkles can spill outside it.
+const BOX = [[115, 312, 321], [26, 242, 297], [67, 340, 463], [38, 278, 301], [30, 299, 308], [120, 450, 572]]
+const boxVars = (i) => ({ '--cw': (BOX[i][1] - BOX[i][0]) / 740, '--cx': BOX[i][0] / 740 })
+
+const reduceMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 function useActs() {
-  const [frames, setFrames] = useState(() => levels.map(() => 'base'))
+  const [playing, setPlaying] = useState(() => levels.map(() => null)) // object URL while a clip plays
+  const blobs = useRef({})
+  const busy = useRef(new Set())
   const timers = useRef({})
-  const play = useCallback((i) => {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    clearTimeout(timers.current[i])
-    const steps = ACTS[i] || []
-    let k = 0
-    const next = () => {
-      const [f, ms] = steps[k] || ['base', 0]
-      setFrames((prev) => {
-        const copy = [...prev]
-        copy[i] = f
-        return copy
-      })
-      k += 1
-      if (k < steps.length) timers.current[i] = setTimeout(next, ms)
+
+  const load = useCallback((i) => {
+    if (!blobs.current[i]) {
+      blobs.current[i] = fetch(actOf(i))
+        .then((r) => (r.ok ? r.blob() : null))
+        .catch(() => null)
     }
-    next()
+    return blobs.current[i]
   }, [])
+
+  const preload = useCallback(() => levels.forEach((_, i) => load(i)), [load])
+
+  const play = useCallback(
+    async (i) => {
+      if (reduceMotion() || busy.current.has(i)) return
+      busy.current.add(i)
+      const blob = await load(i)
+      if (!blob) {
+        busy.current.delete(i)
+        return
+      }
+      // A fresh object URL restarts the animation from its first frame every time.
+      const url = URL.createObjectURL(blob)
+      setPlaying((prev) => {
+        const next = [...prev]
+        next[i] = url
+        return next
+      })
+      timers.current[i] = setTimeout(() => {
+        setPlaying((prev) => {
+          const next = [...prev]
+          if (next[i] === url) next[i] = null
+          return next
+        })
+        busy.current.delete(i)
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }, ACT_MS + 120)
+    },
+    [load]
+  )
+
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), [])
-  return [frames, play]
+  return [playing, play, preload]
 }
 
-function Frames({ i, frame, alt = '' }) {
-  return FRAMES.map((f) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      key={f}
-      src={imgOf(i, f)}
-      alt={f === 'base' ? alt : ''}
-      aria-hidden={f === 'base' ? undefined : true}
-      draggable="false"
-      className={`lv-frame lv-frame--${f}${frame === f ? ' is-on' : ''}`}
-    />
-  ))
+function Frames({ i, src, alt = '' }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => setReady(false), [src])
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={imgOf(i)}
+        alt={alt}
+        draggable="false"
+        className={`lv-frame lv-frame--base${src && ready ? ' is-hidden' : ''}`}
+      />
+      {src && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" aria-hidden="true" draggable="false" className="lv-frame lv-frame--act" onLoad={() => setReady(true)} />
+      )}
+    </>
+  )
 }
 
 function Chips({ items, tone }) {
@@ -87,8 +112,26 @@ export default function ExperienceLevels() {
   const [active, setActive] = useState(levels.length - 1)
   const [progress, setProgress] = useState(1)
   const [pinned, setPinned] = useState(false)
-  const [frames, play] = useActs()
+  const [playing, play, preload] = useActs()
   const listRef = useRef(null)
+  const sectionRef = useRef(null)
+
+  // Fetch the clips once the section gets close.
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || reduceMotion()) return undefined
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          preload()
+          io.disconnect()
+        }
+      },
+      { rootMargin: '1200px 0px' }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [preload])
 
   const years = new Date().getFullYear() - CAREER_START
   const yearsWord = NUMBER_WORDS[years] || String(years)
@@ -130,9 +173,15 @@ export default function ExperienceLevels() {
     }
   }, [])
 
-  // The character that just unlocked does its action.
+  // The character that just unlocked does its action (not on first load).
+  const lastActive = useRef(null)
   useEffect(() => {
-    if (pinned) play(active)
+    if (!pinned) {
+      lastActive.current = null
+      return
+    }
+    if (lastActive.current !== null && lastActive.current !== active) play(active)
+    lastActive.current = active
   }, [active, pinned, play])
 
   // Phones: each card acts once when it scrolls into view.
@@ -165,7 +214,7 @@ export default function ExperienceLevels() {
   const lv = levels[active]
 
   return (
-    <section id="experience" className={`lv${pinned ? ' lv--pinned' : ''}`} aria-labelledby="lv-title">
+    <section ref={sectionRef} id="experience" className={`lv${pinned ? ' lv--pinned' : ''}`} aria-labelledby="lv-title">
       <div ref={trackRef} className="lv-track" style={{ '--lv-steps': levels.length }}>
         <div className="lv-stage">
           <div className="lv-glow lv-glow--c" aria-hidden="true" />
@@ -216,7 +265,7 @@ export default function ExperienceLevels() {
                 {levels.map((l, i) => {
                   const state = i < active ? 'past' : i === active ? 'now' : 'locked'
                   return (
-                    <li key={l.date} className={`lv-char lv-char--${state}`}>
+                    <li key={l.date} className={`lv-char lv-char--${state}`} style={boxVars(i)}>
                       <button
                         type="button"
                         onClick={() => goTo(i)}
@@ -225,7 +274,7 @@ export default function ExperienceLevels() {
                         aria-current={state === 'now' ? 'step' : undefined}
                       >
                         <span className="lv-char__body" style={{ '--d': `${i * -0.6}s` }}>
-                          <Frames i={i} frame={frames[i]} />
+                          <Frames i={i} src={playing[i]} />
                         </span>
                         <span className="lv-char__tag">{state === 'locked' ? '?' : l.date.match(/\d{4}/)[0]}</span>
                       </button>
@@ -246,8 +295,8 @@ export default function ExperienceLevels() {
         <ol className="lv-list" ref={listRef}>
           {levels.map((l, i) => (
             <li key={l.date} className="lv-item glass" data-i={i} onClick={() => play(i)}>
-              <span className="lv-item__pic" style={{ '--d': `${i * -0.6}s` }}>
-                <Frames i={i} frame={frames[i]} alt={`Lahiru as ${l.role}`} />
+              <span className="lv-item__pic" style={{ '--d': `${i * -0.6}s`, ...boxVars(i) }}>
+                <Frames i={i} src={playing[i]} alt={`Lahiru as ${l.role}`} />
               </span>
               <div>
                 <p className="lv-card__lvl">
