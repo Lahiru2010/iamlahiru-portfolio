@@ -61,7 +61,6 @@ export const CAREER_START = 2013
 
 // The Experience section: one character who levels up with every job (oldest first).
 // image: public/images/journey/level/stage-N.webp · unlocks: skills/tools that job added.
-// say: speech bubble when the character is active · head: where the head is (0–1 of the image)
 // tone: 'c' dev (cyan) · 'v' design (violet) · 'm' both
 export const EDUCATION = 'BSc (Hons) in IT · SLIIT'
 
@@ -72,8 +71,6 @@ export const levels = [
     org: 'BPO Connect',
     line: 'First job, first interfaces. A sketchbook and a lot of curiosity.',
     unlocks: ['UI design', 'HTML & CSS', 'Photoshop'],
-    say: "Hi! I'm Lahiru 👋",
-    head: { top: 0.272, x: 0.34 },
     tone: 'v',
   },
   {
@@ -82,8 +79,6 @@ export const levels = [
     org: 'MillenniumIT',
     line: 'Three years deep in engineering — learning how real products get built.',
     unlocks: ['Java & Vaadin', 'Mobile apps', 'Product engineering'],
-    say: "Hello, world!",
-    head: { top: 0.177, x: 0.46 },
     tone: 'c',
   },
   {
@@ -92,8 +87,6 @@ export const levels = [
     org: 'findmyfare',
     line: 'Back to design — and now I could build what I drew.',
     unlocks: ['Angular', 'Booking-flow UX', 'Sass'],
-    say: "Ready for take-off ✈",
-    head: { top: 0.09, x: 0.45 },
     tone: 'v',
   },
   {
@@ -102,8 +95,6 @@ export const levels = [
     org: 'Creative Software',
     line: 'Somewhere here, design and code became one way of working.',
     unlocks: ['Vue.js', 'Figma', 'Design systems'],
-    say: "Design + code = me",
-    head: { top: 0.049, x: 0.48 },
     tone: 'm',
   },
   {
@@ -112,8 +103,6 @@ export const levels = [
     org: 'Creative Software',
     line: 'Helping whole teams design it — and ship it.',
     unlocks: ['Leading UI teams', 'React & Next.js', 'Design reviews'],
-    say: "Let's ship it, team!",
-    head: { top: 0.027, x: 0.52 },
     tone: 'm',
   },
   {
@@ -122,8 +111,6 @@ export const levels = [
     org: 'Hadamithuru · freelance',
     line: 'Whole products, end to end — with AI as my teammate.',
     unlocks: ['AI pair-programming', 'Next.js + Supabase', 'End-to-end products'],
-    say: "Hey AI, let's build ✨",
-    head: { top: 0.02, x: 0.62 },
     tone: 'm',
   },
 ]

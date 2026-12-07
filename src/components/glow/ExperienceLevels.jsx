@@ -10,16 +10,25 @@ import { levels, EDUCATION, CAREER_START } from '@/data/site'
 
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty']
 const imgOf = (i, f = 'base') => `/images/journey/level/stage-${i + 1}${f === 'base' ? '' : `-${f}`}.webp`
-const FRAMES = ['base', 'a', 'b']
+const FRAMES = ['base', 'a1', 'a', 'b1', 'b']
 
-// Each character's little action, as [frame, ms] steps. a = start of the action, b = its peak.
+// Each character's little action, as [frame, ms] steps:
+// base = standing · a1 = moving · a = start of the action · b1 = on the way · b = the peak.
+const IN = [['a1', 110], ['a', 120]]
+const OUT = [['a', 110], ['a1', 110], ['base', 0]]
 const ACTS = [
-  [['a', 140], ['b', 220], ['a', 220], ['b', 220], ['a', 220], ['b', 220], ['a', 260], ['base', 0]], // waves hi
-  [['a', 320], ['b', 1700], ['a', 260], ['base', 0]], // puts the headphones on
-  [['a', 380], ['b', 1400], ['base', 0]], // throws the paper plane
-  [['a', 320], ['b', 1600], ['a', 260], ['base', 0]], // draws on the tablet
-  [['a', 260], ['b', 1500], ['a', 220], ['base', 0]], // thumbs up
-  [['a', 320], ['b', 1500], ['a', 260], ['base', 0]], // taps — the AI sparkle bursts
+  // waves hi: left · up · right, three times
+  [...IN, ['b1', 120], ['b', 170], ['b1', 120], ['a', 170], ['b1', 120], ['b', 170], ['b1', 120], ['a', 170], ['b1', 120], ['b', 220], ['b1', 120], ...OUT],
+  // puts the headphones on and enjoys the music
+  [...IN, ['b1', 140], ['b', 1700], ['b1', 130], ...OUT],
+  // throws the paper plane
+  [...IN, ['b1', 110], ['b', 1300], ['a1', 160], ['base', 0]],
+  // takes a pen and draws on the tablet
+  [...IN, ['b1', 260], ['b', 1600], ['b1', 130], ...OUT],
+  // thumbs up
+  [...IN, ['b1', 130], ['b', 1500], ['b1', 120], ...OUT],
+  // taps — the AI sparkle bursts
+  [...IN, ['b1', 180], ['b', 1500], ['b1', 160], ...OUT],
 ]
 
 // Plays a character's action by stepping through its frames.
@@ -217,15 +226,6 @@ export default function ExperienceLevels() {
                       >
                         <span className="lv-char__body" style={{ '--d': `${i * -0.6}s` }}>
                           <Frames i={i} frame={frames[i]} />
-                          {state !== 'locked' && (
-                            <span
-                              className="lv-say"
-                              aria-hidden="true"
-                              style={{ bottom: `calc(${(1 - l.head.top) * 100}% + 20px)`, left: `${l.head.x * 100}%` }}
-                            >
-                              {l.say}
-                            </span>
-                          )}
                         </span>
                         <span className="lv-char__tag">{state === 'locked' ? '?' : l.date.match(/\d{4}/)[0]}</span>
                       </button>
