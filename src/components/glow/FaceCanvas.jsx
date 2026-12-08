@@ -91,7 +91,7 @@ function compile(gl, type, src) {
   return s
 }
 
-export default function FaceCanvas({ alt, coreRef }) {
+export default function FaceCanvas({ alt, coreRef, gazeRef, className = 'ho-photo' }) {
   const wrapRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -139,7 +139,8 @@ export default function FaceCanvas({ alt, coreRef }) {
     let lastPointer = -Infinity
 
     const size = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      // the source is 1455px tall: a bigger backing store only costs memory
+      const dpr = Math.min(2, window.devicePixelRatio || 1, (FACE_H * 1.25) / Math.max(1, wrap.clientHeight))
       const w = Math.round(wrap.clientWidth * dpr)
       const h = Math.round(wrap.clientHeight * dpr)
       if (canvas.width !== w || canvas.height !== h) {
@@ -169,7 +170,11 @@ export default function FaceCanvas({ alt, coreRef }) {
       last = now
 
       let tgt
-      if (pointer && now - lastPointer < 2500) {
+      const gaze = gazeRef?.current
+      if (gaze) {
+        tgt = [gaze.look, gaze.lookY, gaze.smile] // a scene tells him where to look
+        stepStart = now
+      } else if (pointer && now - lastPointer < 2500) {
         tgt = [pointer.look, pointer.lookY, pointer.over ? 0.9 : 0.25]
         stepStart = now
       } else {
@@ -246,10 +251,10 @@ export default function FaceCanvas({ alt, coreRef }) {
       window.removeEventListener('pointermove', onMove)
       wrap.classList.remove('is-live')
     }
-  }, [coreRef])
+  }, [coreRef, gazeRef])
 
   return (
-    <div className="ho-photo" ref={wrapRef}>
+    <div className={className} ref={wrapRef}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={FACE_SRC} alt={alt} width={FACE_W} height={FACE_H} fetchPriority="high" />
       <canvas ref={canvasRef} aria-hidden="true" />

@@ -127,3 +127,32 @@ export const orbit = [
   { title: 'Hadamithuru', sub: 'Designed & built solo', icon: 'heart', label: ['Hadamithuru'] },
   { title: '13+ years', sub: 'Since 2013', icon: 'years', label: ['13+', 'years'] },
 ]
+
+// "What I do" deck on the home page (character guide). image: shown on the right of each card.
+export const services = [
+  {
+    title: 'UX & product design',
+    text: 'User research, flows and Figma prototypes tested with real people before anything is built.',
+    image: '/images/work/hadamithuru/mobile.jpg',
+  },
+  {
+    title: 'Design systems',
+    text: 'Colour, type and spacing tokens plus components in Figma, so every screen stays consistent as the product grows.',
+    image: '/images/portfolio/profileflow_cover.png',
+  },
+  {
+    title: 'React & Next.js',
+    text: 'Production front-ends that match the design: fast, accessible and built from reusable components.',
+    image: '/images/work/hadamithuru/home.jpg',
+  },
+  {
+    title: 'Supabase back-ends',
+    text: 'Auth, Postgres and storage behind the UI, so a design can become a real product — not just a prototype.',
+    image: '/images/work/hadamithuru/verified.jpg',
+  },
+  {
+    title: 'AI pair-programming',
+    text: 'Claude and Antigravity as teammates to explore and build faster — every line still reviewed by me.',
+    image: '/images/work/hadamithuru/horoscope.jpg',
+  },
+]

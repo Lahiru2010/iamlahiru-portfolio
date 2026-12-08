@@ -1,6 +1,7 @@
 import localFont from 'next/font/local'
-import { JetBrains_Mono, Instrument_Serif } from 'next/font/google'
+import { JetBrains_Mono, Instrument_Serif, Bricolage_Grotesque, Caveat } from 'next/font/google'
 import './glow.css'
+import './guide.css'
 import SmoothScroll from '@/components/SmoothScroll'
 
 // Self-hosted variable fonts (latin subset), from Google Fonts — SIL Open Font License.
@@ -33,6 +34,20 @@ const serif = Instrument_Serif({
   variable: '--font-serif',
 })
 
+const display = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['500', '700', '800'],
+  display: 'swap',
+  variable: '--font-display',
+})
+
+const hand = Caveat({
+  subsets: ['latin'],
+  weight: '600',
+  display: 'swap',
+  variable: '--font-hand',
+})
+
 export const metadata = {
   metadataBase: new URL(
     process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'
@@ -50,7 +65,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${serif.variable} ${display.variable} ${hand.variable}`}>
       <body>
         <SmoothScroll />
         {children}
