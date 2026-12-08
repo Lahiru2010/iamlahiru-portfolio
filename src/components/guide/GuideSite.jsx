@@ -198,8 +198,8 @@ export default function GuideSite() {
   return (
     <div className="gd" id="top">
       <header className="gd-header">
-        <a href="#top" className="gd-logo" aria-label="Lahiru Chathuranga, back to top">
-          lahiru<span>.</span>
+        <a href="#top" className="gd-logo" aria-label="I am Lahiru, back to top">
+          iam<span>lahiru.</span>
         </a>
         <nav className="gd-nav" aria-label="Main">
           <a href="#about">About</a>
@@ -230,7 +230,7 @@ export default function GuideSite() {
           <section className="gd-scene gd-hello" ref={ref('hello')} aria-labelledby="hello-title">
             <p className="gd-note gd-hello__note" aria-hidden="true">psst… move your mouse ↙</p>
             <div className="gd-hello__text">
-              <h1 id="hello-title">Hey, I&apos;m Lahiru.</h1>
+              <h1 id="hello-title">Hey, I&apos;m <span className="gd-accent">Lahiru.</span></h1>
               <p>I design the product, then I build it. Figma to React, since 2013.</p>
               <span className="gd-scroll" aria-hidden="true">SCROLL</span>
             </div>

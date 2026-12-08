@@ -36,11 +36,11 @@ function drawBug(c, x, y) {
 }
 
 function drawCoffee(c, x, y) {
-  c.fillStyle = '#FFD166'
+  c.fillStyle = '#FFD27A'
   c.beginPath()
   c.roundRect(x - 8, y - 8, 16, 17, [2, 2, 5, 5])
   c.fill()
-  c.strokeStyle = '#FFD166'
+  c.strokeStyle = '#FFD27A'
   c.lineWidth = 2.2
   c.beginPath()
   c.arc(x + 9, y, 4.5, -Math.PI / 2, Math.PI / 2)
@@ -65,7 +65,7 @@ function drawChange(c, x, y) {
   c.lineTo(x - 19, y + 15)
   c.lineTo(x - 7, y + 8)
   c.fill()
-  c.fillStyle = '#0C1127'
+  c.fillStyle = '#170B1F'
   c.font = '600 9px Inter, sans-serif'
   c.textAlign = 'center'
   c.fillText('1 small change', x, y + 2)
@@ -73,13 +73,13 @@ function drawChange(c, x, y) {
 
 function drawLaptop(c, x) {
   const y = H - 18
-  c.fillStyle = '#38BDF8'
+  c.fillStyle = '#FF8F6B'
   c.beginPath()
   c.roundRect(x - 26, y - 16, 52, 16, 3)
   c.fill()
-  c.fillStyle = '#0C1127'
+  c.fillStyle = '#170B1F'
   c.fillRect(x - 22, y - 13, 44, 10)
-  c.fillStyle = '#38BDF8'
+  c.fillStyle = '#FF8F6B'
   c.fillRect(x - 32, y, 64, 4)
 }
 
