@@ -8,8 +8,8 @@ import { useEffect, useRef } from 'react'
 //   smile-base + smile/NN: a blink, then a closed-lip smile (cut before his lips part). Only the head changes, so the frames are head
 //                      crops drawn over the base at HEAD_X, HEAD_Y.
 // On top of every frame he breathes: the body rises a little and sways very slowly.
-// He looks at the cursor; a scene can override that through gazeRef ({ look }); left alone he glances around
-// and smiles now and then. Reduced motion: the still picture.
+// He faces you: the cursor does not turn him (FOLLOW = false), and the turn frames are not loaded.
+// He breathes, and now and then blinks and gives a closed-lip smile. Reduced motion: the still picture.
 
 const BASE = '/images/rig'
 const TURN_N = 23
@@ -22,6 +22,8 @@ const HEAD_Y = 0
 const FACE_X = 0.476 // face position in the picture, to aim at the cursor
 const FACE_Y = 0.175
 const STILL = '/images/lahiru-hero-3d@2x.webp'
+const FOLLOW = false // turning towards the cursor / scenes (turn frames) — switched off
+const SMILE_EVERY_S = 9 // seconds between idle smiles
 
 // when no one is pointing: [look, seconds, smile?]
 const IDLE = [
@@ -70,7 +72,12 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
       try {
         base = await load(`${BASE}/smile-base.webp`)
       } catch {}
-      for (const i of order) {
+      if (!FOLLOW && base && !dead) {
+        size()
+        wrap.classList.add('is-live')
+        raf = requestAnimationFrame(tick)
+      }
+      for (const i of FOLLOW ? order : []) {
         if (dead) return
         try {
           turn[i] = await load(`${BASE}/turn-${String(i).padStart(2, '0')}.webp`)
@@ -132,21 +139,26 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
       last = now
 
       // where to look
-      let target
+      let target = 0
       const gaze = gazeRef?.current
-      if (gaze) {
+      if (!FOLLOW) {
+        if (now - idleStart > SMILE_EVERY_S * 1000) {
+          startSmile()
+          idleStart = now
+        }
+      } else if (gaze) {
         target = gaze.look
         idleStart = now
-        if (Math.abs(gaze.look) > 0.3 && (smileT > 0 || smileDir === 1)) smileDir = -1 // the scene wants him looking away
+        if (Math.abs(gaze.look) > 0.3 && (smileT > 0 || smileDir === 1)) smileDir = -1
       } else if (pointer && now - lastPointer < 3000) {
         target = pointer.look
-        if (pointer.onFace && now - pointer.since > 900) startSmile() // rest on his face for a moment
-        else if (!pointer.onFace && (smileT > 0 || smileDir === 1)) smileDir = -1 // following you wins
+        if (pointer.onFace && now - pointer.since > 900) startSmile()
+        else if (!pointer.onFace && (smileT > 0 || smileDir === 1)) smileDir = -1
         idleStart = now
       } else {
-        const [l, secs, s] = IDLE[idleStep]
+        const [l, secs, sm] = IDLE[idleStep]
         target = l
-        if (s && Math.abs(look) < 0.08) startSmile()
+        if (sm && Math.abs(look) < 0.08) startSmile()
         if (now - idleStart > secs * 1000 && smileDir === 0) {
           idleStep = (idleStep + 1) % IDLE.length
           idleStart = now
@@ -197,7 +209,7 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
         // Facing you is the smile clip's first frame, because the turn clip's middle frames glance sideways.
         const mag = Math.abs(look)
         let img = null
-        if (mag < FRONT_BAND && base) img = base
+        if ((mag < FRONT_BAND || !FOLLOW) && base) img = base
         else {
           const f = TURN_MID + look * (look < 0 ? TURN_MID : TURN_N - 1 - TURN_MID)
           img = nearestTurn(Math.max(0, Math.min(TURN_N - 1, Math.round(f))))
@@ -225,13 +237,13 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
     ro.observe(wrap)
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible && !raf && turn[TURN_MID]) {
+      if (visible && !raf && (FOLLOW ? turn[TURN_MID] : base)) {
         last = performance.now()
         raf = requestAnimationFrame(tick)
       }
     })
     io.observe(wrap)
-    window.addEventListener('pointermove', onMove, { passive: true })
+    if (FOLLOW) window.addEventListener('pointermove', onMove, { passive: true })
 
     return () => {
       dead = true

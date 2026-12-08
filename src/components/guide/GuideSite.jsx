@@ -228,7 +228,7 @@ export default function GuideSite() {
           </div>
 
           <section className="gd-scene gd-hello" ref={ref('hello')} aria-labelledby="hello-title">
-            <p className="gd-note gd-hello__note" aria-hidden="true">psst… move your mouse ↙</p>
+            <p className="gd-note gd-hello__note" aria-hidden="true">psst… scroll, I’ll show you around ↓</p>
             <div className="gd-hello__text">
               <h1 id="hello-title">Hey, I&apos;m <span className="gd-accent">Lahiru.</span></h1>
               <p>I design the product, then I build it. Figma to React, since 2013.</p>
