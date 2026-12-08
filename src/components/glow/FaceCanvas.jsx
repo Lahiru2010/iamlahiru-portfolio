@@ -9,6 +9,8 @@ import { useEffect, useRef } from 'react'
 // reduced motion.
 
 export const FACE_SRC = '/images/lahiru-hero-3d.webp'
+// the same picture at twice the size (AI-upscaled), used where he is shown large
+export const FACE_SRC_2X = '/images/lahiru-hero-3d@2x.webp'
 export const FACE_W = 1081
 export const FACE_H = 1455
 // face anchor (fractions of the image), used to aim the gaze at the cursor
@@ -91,7 +93,11 @@ function compile(gl, type, src) {
   return s
 }
 
-export default function FaceCanvas({ alt, coreRef, gazeRef, className = 'ho-photo' }) {
+export default function FaceCanvas({ alt, coreRef, gazeRef, className = 'ho-photo', hd = false, maxScale = 1 }) {
+  // hd: load the 2x picture; maxScale: how much bigger than its box the element may be drawn (CSS scale),
+  // so the canvas keeps enough pixels to stay sharp at that size
+  const src = hd ? FACE_SRC_2X : FACE_SRC
+  const texH = hd ? FACE_H * 2 : FACE_H
   const wrapRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -140,7 +146,9 @@ export default function FaceCanvas({ alt, coreRef, gazeRef, className = 'ho-phot
 
     const size = () => {
       // the source is 1455px tall: a bigger backing store only costs memory
-      const dpr = Math.min(2, window.devicePixelRatio || 1, (FACE_H * 1.25) / Math.max(1, wrap.clientHeight))
+      // enough pixels for the largest size it is drawn at, but no more than the picture has
+      const want = Math.min(2, window.devicePixelRatio || 1) * maxScale
+      const dpr = Math.min(want, (texH * 1.1) / Math.max(1, wrap.clientHeight))
       const w = Math.round(wrap.clientWidth * dpr)
       const h = Math.round(wrap.clientHeight * dpr)
       if (canvas.width !== w || canvas.height !== h) {
@@ -225,7 +233,7 @@ export default function FaceCanvas({ alt, coreRef, gazeRef, className = 'ho-phot
       wrap.classList.add('is-live')
       raf = requestAnimationFrame(tick)
     }
-    img.src = FACE_SRC
+    img.src = src
 
     const ro = new ResizeObserver(() => {
       if (!ready) return
@@ -251,12 +259,12 @@ export default function FaceCanvas({ alt, coreRef, gazeRef, className = 'ho-phot
       window.removeEventListener('pointermove', onMove)
       wrap.classList.remove('is-live')
     }
-  }, [coreRef, gazeRef])
+  }, [coreRef, gazeRef, src, texH, maxScale])
 
   return (
     <div className={className} ref={wrapRef}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={FACE_SRC} alt={alt} width={FACE_W} height={FACE_H} fetchPriority="high" />
+      <img src={src} alt={alt} width={FACE_W} height={FACE_H} fetchPriority="high" />
       <canvas ref={canvasRef} aria-hidden="true" />
     </div>
   )

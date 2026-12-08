@@ -100,6 +100,7 @@ function Deck({ items, active, side, render }) {
 export default function GuideSite() {
   const trackRef = useRef(null)
   const meRef = useRef(null)
+  const zoomRef = useRef(null)
   const gazeRef = useRef(null)
   const sceneRefs = useRef({})
   const [lv, setLv] = useState(0)
@@ -110,6 +111,7 @@ export default function GuideSite() {
   useEffect(() => {
     const track = trackRef.current
     const me = meRef.current
+    const zoom = zoomRef.current
     const mq = window.matchMedia('(max-width: 899px), (prefers-reduced-motion: reduce)')
     let raf = 0
     let top = 0
@@ -140,6 +142,10 @@ export default function GuideSite() {
       me.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${p.h.toFixed(4)})`
       me.style.opacity = p.o.toFixed(3)
       me.style.visibility = p.o < 0.01 ? 'hidden' : 'visible'
+      // close up, a 4x picture of the head takes over from the canvas so the face stays sharp
+      const z = clamp01((p.h - 1.7) / 0.9)
+      zoom.style.opacity = z.toFixed(3)
+      zoom.style.visibility = z < 0.01 ? 'hidden' : 'visible'
 
       // scenes
       const s = sceneRefs.current
@@ -216,7 +222,9 @@ export default function GuideSite() {
           <p className="gd-side" aria-hidden="true">UI/UX ENGINEER · DESIGN × CODE · SINCE 2013</p>
 
           <div className="gd-me" ref={meRef}>
-            <FaceCanvas className="gd-me__photo" alt="Lahiru Chathuranga as a 3D character" gazeRef={gazeRef} />
+            <FaceCanvas className="gd-me__photo" alt="Lahiru Chathuranga as a 3D character" gazeRef={gazeRef} hd maxScale={1.3} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={zoomRef} className="gd-me__zoom" src="/images/lahiru-hero-3d-face@4x.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           </div>
 
           <section className="gd-scene gd-hello" ref={ref('hello')} aria-labelledby="hello-title">
