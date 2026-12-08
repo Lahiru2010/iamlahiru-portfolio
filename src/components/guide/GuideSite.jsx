@@ -22,7 +22,7 @@ const imgOf = (i) => `/images/journey/level/stage-${i + 1}.webp`
 const actOf = (i) => `/images/journey/level/stage-${i + 1}-act.webp`
 const ACT_MS = 4000
 // Where the body sits in each level image: [left, right, width] in px of a 740px-tall image
-const BOX = [[115, 312, 321], [26, 242, 297], [67, 340, 463], [38, 278, 301], [30, 299, 308], [120, 450, 572]]
+const BOX = [[115, 312, 321], [26, 242, 297], [67, 340, 463], [38, 278, 301], [30, 299, 308], [60, 270, 333]]
 const yearOf = (l) => l.date.match(/\d{4}/)?.[0] ?? ''
 const deckImage = (p) => (p.image?.startsWith('/') ? p.image : p.cover)
 
