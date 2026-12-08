@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import CharacterRig from './CharacterRig'
+import HeadCloseUp from './HeadCloseUp'
 import BugSquash from './BugSquash'
 import { EMAIL, RESUME_URL, socials, levels, services, EDUCATION } from '@/data/site'
 import { portfolioSet } from '@/data/portfolio'
@@ -225,9 +226,8 @@ export default function GuideSite() {
           <p className="gd-side" aria-hidden="true">UI/UX ENGINEER · DESIGN × CODE · SINCE 2013</p>
 
           <div className="gd-me" ref={meRef}>
-            <CharacterRig className="gd-me__photo" alt="Lahiru Chathuranga as a 3D character" gazeRef={gazeRef} maxScale={1.3} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={zoomRef} className="gd-me__zoom" src="/images/lahiru-hero-3d-face@4x.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+            <CharacterRig className="gd-me__photo" alt="Lahiru Chathuranga as a 3D character" maxScale={1.3} />
+            <HeadCloseUp ref={zoomRef} />
           </div>
 
           <section className="gd-scene gd-hello" ref={ref('hello')} aria-labelledby="hello-title">
