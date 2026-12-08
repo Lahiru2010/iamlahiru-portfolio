@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import FaceCanvas from '../glow/FaceCanvas'
+import CharacterRig from './CharacterRig'
 import BugSquash from './BugSquash'
 import { EMAIL, RESUME_URL, socials, levels, services, EDUCATION } from '@/data/site'
 import { portfolioSet } from '@/data/portfolio'
@@ -174,7 +174,7 @@ export default function GuideSite() {
 
       // where he looks: at the panel, at the cards, or (in the hello scene) at you
       if (t < 0.6) gazeRef.current = null
-      else if (t < T.levels[0]) gazeRef.current = { look: 0.75, lookY: 0, smile: 0.35 }
+      else if (t < T.levels[0]) gazeRef.current = { look: 0.2, lookY: 0, smile: 0.35 } // a glance only: the close-up picture faces you
       else if (t < T.services[0] - 0.3) gazeRef.current = { look: 0.85, lookY: 0.05, smile: 0.25 + 0.35 * (nWork === 0) }
       else gazeRef.current = { look: -0.85, lookY: 0.05, smile: 0.3 }
     }
@@ -222,7 +222,7 @@ export default function GuideSite() {
           <p className="gd-side" aria-hidden="true">UI/UX ENGINEER · DESIGN × CODE · SINCE 2013</p>
 
           <div className="gd-me" ref={meRef}>
-            <FaceCanvas className="gd-me__photo" alt="Lahiru Chathuranga as a 3D character" gazeRef={gazeRef} hd maxScale={1.3} />
+            <CharacterRig className="gd-me__photo" alt="Lahiru Chathuranga as a 3D character" gazeRef={gazeRef} maxScale={1.3} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img ref={zoomRef} className="gd-me__zoom" src="/images/lahiru-hero-3d-face@4x.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           </div>
