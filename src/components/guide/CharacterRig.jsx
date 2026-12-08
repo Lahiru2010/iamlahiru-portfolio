@@ -25,17 +25,17 @@ const STILL = '/images/lahiru-hero-3d@2x.webp'
 
 // when no one is pointing: [look, seconds, smile?]
 const IDLE = [
-  [0, 2.4, false],
+  [0, 3.0, false],
+  [-0.5, 2.0, false],
+  [0.45, 2.2, false],
+  [0, 2.5, false],
   [0, 0.1, true],
-  [0, 2.2, false],
-  [-0.55, 1.8, false],
-  [0.5, 2.0, false],
-  [0.15, 1.6, false],
-  [0, 0.1, true],
-  [0, 2.6, false],
-  [0.7, 1.6, false],
-  [-0.3, 1.8, false],
+  [0, 3.5, false],
+  [0.65, 1.8, false],
+  [-0.3, 2.0, false],
+  [0, 4.0, false],
 ]
+const FRONT_BAND = 0.07 // |look| below this shows the straight-at-you picture
 
 export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 1 }) {
   const wrapRef = useRef(null)
@@ -67,6 +67,9 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
       if (TURN_MID + d < TURN_N) order.push(TURN_MID + d)
     }
     ;(async () => {
+      try {
+        base = await load(`${BASE}/smile-base.webp`)
+      } catch {}
       for (const i of order) {
         if (dead) return
         try {
@@ -79,7 +82,6 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
         }
       }
       try {
-        base = await load(`${BASE}/smile-base.webp`)
         for (let i = 0; i < SMILE_N && !dead; i++) smile[i] = await load(`${BASE}/smile/smile-${String(i).padStart(2, '0')}.webp`)
       } catch {}
     })()
@@ -138,7 +140,8 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
         if (Math.abs(gaze.look) > 0.3 && (smileT > 0 || smileDir === 1)) smileDir = -1 // the scene wants him looking away
       } else if (pointer && now - lastPointer < 3000) {
         target = pointer.look
-        if (pointer.onFace) startSmile()
+        if (pointer.onFace && now - pointer.since > 900) startSmile() // rest on his face for a moment
+        else if (!pointer.onFace && (smileT > 0 || smileDir === 1)) smileDir = -1 // following you wins
         idleStart = now
       } else {
         const [l, secs, s] = IDLE[idleStep]
@@ -149,7 +152,7 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
           idleStart = now
         }
       }
-      if (smileDir !== 0 || smileT > 0) target = 0 // smile facing you
+      if (smileDir === 1 || (smileT > 0 && smileDir === 0)) target = 0 // smile facing you
       look += (target - look) * (1 - Math.exp(-dt / 170))
 
       // the smile: forward, hold, back
@@ -190,21 +193,16 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
         const head = smile[Math.min(SMILE_N - 1, Math.round(smileT))]
         if (head) ctx.drawImage(head, HEAD_X * s, HEAD_Y * s, head.width * s, head.height * s)
       } else {
-        const f = TURN_MID + look * (look < 0 ? TURN_MID : TURN_N - 1 - TURN_MID)
-        const i0 = Math.max(0, Math.min(TURN_N - 1, Math.floor(f)))
-        const i1 = Math.min(TURN_N - 1, i0 + 1)
-        const k = f - i0
-        const a = nearestTurn(i0)
-        const b = turn[i1]
-        if (a) {
-          ctx.globalAlpha = 1
-          ctx.drawImage(a, 0, 0, W, H)
+        // one whole frame at a time: blending two poses shows a double face.
+        // Facing you is the smile clip's first frame, because the turn clip's middle frames glance sideways.
+        const mag = Math.abs(look)
+        let img = null
+        if (mag < FRONT_BAND && base) img = base
+        else {
+          const f = TURN_MID + look * (look < 0 ? TURN_MID : TURN_N - 1 - TURN_MID)
+          img = nearestTurn(Math.max(0, Math.min(TURN_N - 1, Math.round(f))))
         }
-        if (b && k > 0.02) {
-          ctx.globalAlpha = k
-          ctx.drawImage(b, 0, 0, W, H)
-          ctx.globalAlpha = 1
-        }
+        if (img) ctx.drawImage(img, 0, 0, W, H)
       }
     }
 
@@ -214,9 +212,11 @@ export default function CharacterRig({ alt, gazeRef, className = '', maxScale = 
       const fx = r.left + r.width * FACE_X
       const fy = r.top + r.height * FACE_Y
       const span = Math.max(240, window.innerWidth * 0.38)
+      const onFace = Math.abs(e.clientX - fx) < r.width * 0.12 && Math.abs(e.clientY - fy) < r.height * 0.1
       pointer = {
-        look: Math.max(-1, Math.min(1, (e.clientX - fx) / span)),
-        onFace: Math.abs(e.clientX - fx) < r.width * 0.14 && Math.abs(e.clientY - fy) < r.height * 0.12,
+        look: Math.max(-0.8, Math.min(0.8, (e.clientX - fx) / span)), // short of full profile
+        onFace,
+        since: onFace && pointer?.onFace ? pointer.since : performance.now(),
       }
       lastPointer = performance.now()
     }
