@@ -210,7 +210,9 @@ export default function ExperienceLevels() {
     if (!pinned || !track) return setActive(i)
     const top = track.getBoundingClientRect().top + window.scrollY
     const scrollable = track.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + ((i + 0.5) / levels.length) * scrollable, behavior: 'smooth' })
+    const y = top + ((i + 0.5) / levels.length) * scrollable
+    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.2 })
+    else window.scrollTo({ top: y, behavior: 'smooth' })
   }
 
   const lv = levels[active]

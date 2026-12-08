@@ -1,6 +1,7 @@
 import localFont from 'next/font/local'
 import { JetBrains_Mono, Instrument_Serif } from 'next/font/google'
 import './glow.css'
+import SmoothScroll from '@/components/SmoothScroll'
 
 // Self-hosted variable fonts (latin subset), from Google Fonts — SIL Open Font License.
 const inter = localFont({
@@ -50,7 +51,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${serif.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   )
 }

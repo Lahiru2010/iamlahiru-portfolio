@@ -8,7 +8,7 @@ export default function FullPreview({ src, fallback, alt }) {
   return (
     <div className="cs-compare">
       <div className="cs-compare__frame">
-        <div className="cs-compare__scroll" tabIndex={0} aria-label="Scroll to see the whole design">
+        <div className="cs-compare__scroll" data-lenis-prevent tabIndex={0} aria-label="Scroll to see the whole design">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="cs-compare__img"

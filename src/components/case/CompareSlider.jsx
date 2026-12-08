@@ -25,7 +25,7 @@ export default function CompareSlider({ before, after, beforeLabel = 'Before', a
   return (
     <div className="cs-compare">
       <div className="cs-compare__frame" ref={frameRef}>
-        <div className="cs-compare__scroll" tabIndex={0} aria-label="Scroll to see the whole page">
+        <div className="cs-compare__scroll" data-lenis-prevent tabIndex={0} aria-label="Scroll to see the whole page">
           <div className="cs-compare__stack">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="cs-compare__img" src={after} alt={afterLabel} />
