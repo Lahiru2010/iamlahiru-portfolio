@@ -37,8 +37,8 @@ const T = {
 const POSES = [
   [0, { fx: 0.5, fy: 0.37, h: 1.25, o: 1 }],
   [0.2, { fx: 0.5, fy: 0.37, h: 1.25, o: 1 }],
-  [T.face[0], { fx: 0.3, fy: 0.46, h: 3.6, o: 1 }],
-  [T.face[1], { fx: 0.3, fy: 0.46, h: 3.6, o: 1 }],
+  [T.face[0], { fx: 0.3, fy: 0.46, h: 2.6, o: 1 }],
+  [T.face[1], { fx: 0.3, fy: 0.46, h: 2.6, o: 1 }],
   [T.levels[0] - 0.1, { fx: 0.5, fy: 0.5, h: 0.6, o: 0 }],
   [T.work[0] - 0.4, { fx: 0.22, fy: 0.52, h: 1.0, o: 0 }],
   [T.work[0], { fx: 0.21, fy: 0.47, h: 1.15, o: 1 }],
@@ -112,6 +112,7 @@ export default function GuideSite() {
     const track = trackRef.current
     const me = meRef.current
     const zoom = zoomRef.current
+    const photo = me.querySelector('.gd-me__photo')
     const mq = window.matchMedia('(max-width: 899px), (prefers-reduced-motion: reduce)')
     let raf = 0
     let top = 0
@@ -146,6 +147,8 @@ export default function GuideSite() {
       const z = clamp01((p.h - 1.7) / 0.9)
       zoom.style.opacity = z.toFixed(3)
       zoom.style.visibility = z < 0.01 ? 'hidden' : 'visible'
+      // and the animated picture underneath fades out, or both show (a double outline)
+      if (photo) photo.style.opacity = (1 - z).toFixed(3)
 
       // scenes
       const s = sceneRefs.current
