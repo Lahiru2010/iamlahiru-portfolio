@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import CharacterRig from './CharacterRig'
-import HeadCloseUp from './HeadCloseUp'
 import BugSquash from './BugSquash'
 import { EMAIL, RESUME_URL, socials, levels, services, EDUCATION } from '@/data/site'
 import { portfolioSet } from '@/data/portfolio'
@@ -38,8 +37,8 @@ const T = {
 const POSES = [
   [0, { fx: 0.5, fy: 0.37, h: 1.25, o: 1 }],
   [0.2, { fx: 0.5, fy: 0.37, h: 1.25, o: 1 }],
-  [T.face[0], { fx: 0.3, fy: 0.46, h: 2.6, o: 1 }],
-  [T.face[1], { fx: 0.3, fy: 0.46, h: 2.6, o: 1 }],
+  [T.face[0], { fx: 0.3, fy: 0.46, h: 2.3, o: 1 }],
+  [T.face[1], { fx: 0.3, fy: 0.46, h: 2.3, o: 1 }],
   [T.levels[0] - 0.1, { fx: 0.5, fy: 0.5, h: 0.6, o: 0 }],
   [T.work[0] - 0.4, { fx: 0.22, fy: 0.52, h: 1.0, o: 0 }],
   [T.work[0], { fx: 0.21, fy: 0.47, h: 1.15, o: 1 }],
@@ -145,7 +144,7 @@ export default function GuideSite() {
       me.style.opacity = p.o.toFixed(3)
       me.style.visibility = p.o < 0.01 ? 'hidden' : 'visible'
       // close up, a 4x picture of the head takes over from the canvas so the face stays sharp
-      const z = clamp01((p.h - 1.7) / 0.9)
+      const z = clamp01((p.h - 1.5) / 0.6)
       zoom.style.opacity = z.toFixed(3)
       zoom.style.visibility = z < 0.01 ? 'hidden' : 'visible'
       // and the animated picture underneath fades out, or both show (a double outline)
@@ -227,7 +226,8 @@ export default function GuideSite() {
 
           <div className="gd-me" ref={meRef}>
             <CharacterRig className="gd-me__photo" alt="Lahiru Chathuranga as a 3D character" maxScale={1.3} />
-            <HeadCloseUp ref={zoomRef} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={zoomRef} className="gd-me__zoom" src="/images/lahiru-hero-3d-face@4x.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           </div>
 
           <section className="gd-scene gd-hello" ref={ref('hello')} aria-labelledby="hello-title">

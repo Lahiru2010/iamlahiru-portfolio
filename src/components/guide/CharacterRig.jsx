@@ -10,6 +10,7 @@ import { loadHead, makeClock, drawHead } from './head'
 const STILL = '/images/lahiru-hero-3d@2x.webp'
 const SRC_W = 1081
 const SRC_H = 1455
+const HEAD_VIDEO = false // the video head (blinks) was softer than the original picture; off
 
 export default function CharacterRig({ alt, className = '', maxScale = 1 }) {
   const wrapRef = useRef(null)
@@ -61,14 +62,14 @@ export default function CharacterRig({ alt, className = '', maxScale = 1 }) {
       ctx.scale(1 + breath * 0.0025, 1 + breath * 0.006)
       ctx.translate(-W / 2 + sway * W * 0.002, -H)
       ctx.drawImage(body, 0, 0, W, H)
-      drawHead(ctx, head, clock(time), W / SRC_W)
+      if (HEAD_VIDEO) drawHead(ctx, head, clock(time), W / SRC_W)
     }
 
     const load = (url) =>
       fetch(url)
         .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(url))))
         .then((b) => createImageBitmap(b))
-    Promise.all([load(STILL), loadHead()])
+    Promise.all([load(STILL), HEAD_VIDEO ? loadHead() : null])
       .then(([b, h]) => {
         if (dead) return
         body = b
@@ -83,7 +84,7 @@ export default function CharacterRig({ alt, className = '', maxScale = 1 }) {
     ro.observe(wrap)
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible && !raf && body && head) raf = requestAnimationFrame(tick)
+      if (visible && !raf && body) raf = requestAnimationFrame(tick)
     })
     io.observe(wrap)
 
