@@ -1,6 +1,6 @@
 // High-res head of the 3D me (from a Google Flow close-up, green screen removed), drawn over the body picture.
 // Coordinates are pixels of the 1081 x 1455 original picture.
-//   neutral.webp, smile.webp (closed-lip smile)    : the head box HEAD
+//   neutral.webp (AI-upscaled to 2x the clip)       : the head box HEAD (smile.webp: removed, see SMILE)
 //   blink-n-0 … 3.webp (eyes closing)               : the eye strip EYES, drawn over the head
 // A small clock decides, for any moment, how much he smiles and how far his eyes are closed.
 
@@ -15,7 +15,7 @@ export function loadHead() {
     fetch(`${BASE}/${n}.webp`)
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(n))))
       .then((b) => createImageBitmap(b))
-  return Promise.all([load('neutral'), load('smile'), ...Array.from({ length: BLINK_N }, (_, i) => load(`blink-n-${i}`))]).then(
+  return Promise.all([load('neutral'), SMILE ? load('smile') : null, ...Array.from({ length: BLINK_N }, (_, i) => load(`blink-n-${i}`))]).then(
     ([neutral, smile, ...blink]) => ({ neutral, smile, blink }),
   )
 }
