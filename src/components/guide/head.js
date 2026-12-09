@@ -8,6 +8,7 @@ export const HEAD = { x: 262, y: 30, w: 505.56, h: 590.3 }
 export const EYES = { x: 405, y: 180, w: 229.7, h: 87.6 }
 const BASE = '/images/head'
 const BLINK_N = 4
+const SMILE = false // the warped smile looked unnatural; he only blinks now
 
 export function loadHead() {
   const load = (n) =>
@@ -36,7 +37,7 @@ export function makeClock(seed = 0) {
     if (st > 1.8 && st < 1.85 && t - blinkAt > 1) blinkAt = t // blink while smiling
     const bt = t - blinkAt // 0.07 s closing, 0.05 s closed, 0.1 s opening
     const blink = bt < 0 || bt > 0.22 ? 0 : bt < 0.07 ? bt / 0.07 : bt < 0.12 ? 1 : 1 - (bt - 0.12) / 0.1
-    return { smile, blink }
+    return { smile: SMILE ? smile : 0, blink }
   }
 }
 
